@@ -1,0 +1,2081 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pantau Libur Santri — PPTQ Al Huda Tasikmalaya</title>
+
+  <!-- Content Security Policy (Membatasi koneksi API hanya ke Google Apps Script resmi) -->
+  <meta http-equiv="Content-Security-Policy" content="
+    default-src 'self';
+    script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://unpkg.com https://cdn.jsdelivr.net;
+    style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;
+    font-src 'self' https://fonts.gstatic.com;
+    img-src 'self' data: blob:;
+    connect-src 'self' https://script.google.com https://script.googleusercontent.com;
+    object-src 'none';
+    base-uri 'self';
+  " />
+
+  <!-- Typography: Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS & Locked Library Versions -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" crossorigin="anonymous"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'] },
+          colors: {
+            emerald: {
+              950: '#022c22',
+              900: '#064e3b',
+              800: '#065f46',
+              700: '#047857',
+              600: '#059669'
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Efek Gulir Halus & Scroll-Reveal */
+    .reveal-card {
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .reveal-card.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Sticky Glassmorphism Topbar */
+    .glass-bar {
+      background: rgba(255, 255, 255, 0.86);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+
+    /* Spring Micro-interaction */
+    .spring-tap {
+      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+    }
+    .spring-tap:active {
+      transform: scale(0.97);
+    }
+
+    /* Skeleton Shimmer */
+    @keyframes shimmer {
+      0% { background-position: -400px 0; }
+      100% { background-position: 400px 0; }
+    }
+    .skeleton {
+      background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
+      background-size: 800px 100%;
+      animation: shimmer 1.4s infinite linear;
+    }
+
+    /* Scrollbar rapi */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+
+    /* Mode Cetak / Ekspor PDF */
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #ffffff !important; }
+      main { margin: 0 !important; padding: 0 !important; }
+      .print-break-inside { break-inside: avoid; }
+      .reveal-card { opacity: 1 !important; transform: none !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-emerald-200 selection:text-emerald-950">
+
+  <!-- =======================================================================
+       1. HALAMAN LOGIN (BERSIH, TANPA KREDENSIAL DEMO & TANPA DATA LOKAL)
+       ======================================================================= -->
+  <section id="login-view" class="min-h-screen flex items-center justify-center p-4 sm:p-6 bg-gradient-to-br from-emerald-950 via-emerald-900 to-slate-900 relative overflow-hidden">
+    <!-- Aksen Dekoratif Halus -->
+    <div class="pointer-events-none absolute -top-24 -right-24 w-96 h-96 rounded-full bg-emerald-500/15 blur-3xl"></div>
+    <div class="pointer-events-none absolute -bottom-24 -left-24 w-96 h-96 rounded-full bg-amber-400/10 blur-3xl"></div>
+
+    <div class="w-full max-w-md bg-white/95 backdrop-blur-xl rounded-3xl shadow-2xl border border-white/20 p-6 sm:p-8 relative z-10">
+      <div class="text-center mb-7">
+        <div class="w-14 h-14 mx-auto mb-3.5 rounded-2xl bg-gradient-to-br from-emerald-700 to-emerald-950 text-amber-300 flex items-center justify-center shadow-lg shadow-emerald-900/25">
+          <i data-lucide="book-open-check" class="w-7 h-7"></i>
+        </div>
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold tracking-wide uppercase bg-emerald-50 text-emerald-800 border border-emerald-200 mb-2">
+          PPTQ Al Huda Tasikmalaya
+        </span>
+        <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Pantau Libur Santri</h1>
+        <p class="text-xs sm:text-sm text-slate-500 mt-1">Sistem Pemantauan Amal Yaumi &amp; Tugas Liburan Santri</p>
+      </div>
+
+      <form id="login-form" class="space-y-4" autocomplete="off">
+        <div>
+          <label for="login-username" class="block text-xs font-bold text-slate-700 mb-1.5">NIS Santri / Username Pengurus</label>
+          <div class="relative">
+            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 pointer-events-none">
+              <i data-lucide="user" class="w-4 h-4"></i>
+            </span>
+            <input id="login-username" type="text" required placeholder="Masukkan NIS atau Username"
+              class="w-full pl-10 pr-4 py-3 text-sm rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:border-emerald-600 focus:ring-4 focus:ring-emerald-600/10 outline-none transition" />
+          </div>
+        </div>
+
+        <div>
+          <label for="login-password" class="block text-xs font-bold text-slate-700 mb-1.5">PIN Santri / Kata Sandi</label>
+          <div class="relative">
+            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 pointer-events-none">
+              <i data-lucide="lock" class="w-4 h-4"></i>
+            </span>
+            <input id="login-password" type="password" required placeholder="Masukkan PIN atau Kata Sandi"
+              class="w-full pl-10 pr-11 py-3 text-sm rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:border-emerald-600 focus:ring-4 focus:ring-emerald-600/10 outline-none transition" />
+            <button type="button" id="toggle-password-btn" aria-label="Tampilkan atau sembunyikan kata sandi"
+              class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-emerald-700 transition">
+              <i id="toggle-password-icon" data-lucide="eye" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <div id="login-error" class="hidden rounded-xl bg-rose-50 border border-rose-200 text-rose-700 px-3.5 py-2.5 text-xs font-semibold flex items-start gap-2">
+          <i data-lucide="alert-circle" class="w-4 h-4 shrink-0 mt-0.5"></i>
+          <span id="login-error-text"></span>
+        </div>
+
+        <button id="login-submit-btn" type="submit"
+          class="spring-tap w-full py-3.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white font-bold text-sm shadow-lg shadow-emerald-900/20 flex items-center justify-center gap-2 disabled:opacity-60">
+          <i data-lucide="log-in" class="w-4 h-4"></i>
+          <span id="login-submit-text">Masuk ke Aplikasi</span>
+        </button>
+      </form>
+
+      <div class="mt-6 pt-5 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400">
+        <span class="inline-flex items-center gap-1.5">
+          <i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-600"></i>
+          Koneksi Aman &amp; Auto-Logout 5 Menit
+        </span>
+        <span>TA 2026/2027</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- =======================================================================
+       2. SHELL APLIKASI UTAMA (SIDEBAR DESKTOP + BOTTOM NAV MOBILE)
+       ======================================================================= -->
+  <div id="app-shell" class="hidden min-h-screen flex bg-slate-50">
+    <!-- Sidebar Desktop -->
+    <aside class="no-print hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 bg-emerald-950 text-emerald-50 shadow-xl z-30">
+      <div class="p-5 border-b border-emerald-900/80 flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-emerald-700 text-amber-200 flex items-center justify-center shadow shrink-0">
+          <i data-lucide="book-open-check" class="w-5 h-5"></i>
+        </div>
+        <div class="min-w-0">
+          <h2 class="text-base font-extrabold tracking-tight text-white truncate">Pantau Libur Santri</h2>
+          <p class="text-[11px] text-emerald-300/80 truncate">PPTQ Al Huda 2026/2027</p>
+        </div>
+      </div>
+
+      <nav id="desktop-nav" class="flex-1 p-3.5 space-y-1.5 overflow-y-auto"></nav>
+
+      <div class="p-4 border-t border-emerald-900/80 space-y-3">
+        <div class="rounded-xl bg-emerald-900/70 p-3 flex items-center gap-3">
+          <div id="sidebar-avatar" class="w-9 h-9 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/30 flex items-center justify-center font-bold text-xs shrink-0">PL</div>
+          <div class="min-w-0">
+            <p id="sidebar-user-name" class="text-xs font-bold text-white truncate">-</p>
+            <p id="sidebar-user-role" class="text-[11px] text-emerald-300 truncate">-</p>
+          </div>
+        </div>
+        <button type="button" data-action="open-change-password"
+          class="spring-tap w-full py-2.5 px-3 rounded-xl bg-emerald-900/80 hover:bg-emerald-800 text-emerald-100 text-xs font-bold flex items-center justify-center gap-2 transition">
+          <i data-lucide="key-round" class="w-4 h-4 text-amber-300"></i>
+          Ganti Sandi / PIN
+        </button>
+        <button type="button" data-action="logout"
+          class="spring-tap w-full py-2.5 px-3 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-200 text-xs font-bold flex items-center justify-center gap-2 transition">
+          <i data-lucide="log-out" class="w-4 h-4"></i>
+          Keluar Aman
+        </button>
+      </div>
+    </aside>
+
+    <!-- Area Konten Utama -->
+    <div class="flex-1 flex flex-col lg:pl-64 min-w-0 pb-20 lg:pb-8">
+      <!-- Sticky Glassmorphism Topbar + Reading/Scroll Progress Bar -->
+      <header class="no-print sticky top-0 z-20 glass-bar border-b border-slate-200/80">
+        <div class="h-1 bg-slate-100 w-full overflow-hidden">
+          <div id="scroll-progress-bar" class="h-full bg-gradient-to-r from-emerald-600 via-emerald-500 to-amber-400 transition-all duration-150" style="width: 0%;"></div>
+        </div>
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <h2 id="topbar-title" class="text-base sm:text-lg font-extrabold text-slate-900 truncate">Beranda</h2>
+            <p id="topbar-subtitle" class="text-[11px] sm:text-xs text-slate-500 truncate">PPTQ Al Huda Tasikmalaya</p>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <span id="idle-timer-badge" title="Sisa waktu sebelum keluar otomatis"
+              class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600 border border-slate-200">
+              <i data-lucide="clock" class="w-3.5 h-3.5 text-emerald-700"></i>
+              <span id="idle-timer-text">05:00</span>
+            </span>
+            <button type="button" data-action="open-change-password" title="Ganti Kata Sandi / PIN"
+              class="spring-tap p-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-700 transition">
+              <i data-lucide="key-round" class="w-4 h-4"></i>
+            </button>
+            <button type="button" data-action="refresh-view" title="Muat ulang data terbaru"
+              class="spring-tap p-2 rounded-xl bg-slate-100 hover:bg-emerald-50 text-slate-600 hover:text-emerald-800 transition">
+              <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+            </button>
+            <button type="button" data-action="logout" title="Keluar"
+              class="lg:hidden spring-tap p-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 transition">
+              <i data-lucide="log-out" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Container Halaman Dinamis -->
+      <main id="main-content" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 sm:py-6 space-y-5"></main>
+    </div>
+
+    <!-- Bottom Navigation Mobile -->
+    <nav id="mobile-nav" class="no-print lg:hidden fixed bottom-0 inset-x-0 z-30 glass-bar border-t border-slate-200 px-2 py-1.5 flex items-center justify-around shadow-lg"></nav>
+  </div>
+
+  <!-- =======================================================================
+       3. MODAL UNIVERSAL & TOAST NOTIFICATION (TANPA alert/confirm BROWSER)
+       ======================================================================= -->
+  <div id="modal-backdrop" class="no-print hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div id="modal-panel" class="w-full max-w-lg bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden my-auto">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between gap-3">
+        <h3 id="modal-title" class="text-base font-extrabold text-slate-900">Judul</h3>
+        <button type="button" data-action="close-modal" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="modal-body" class="p-5 max-h-[75vh] overflow-y-auto"></div>
+    </div>
+  </div>
+
+  <div id="toast-container" class="no-print fixed bottom-20 lg:bottom-6 right-4 sm:right-6 z-50 space-y-2 max-w-xs w-full pointer-events-none"></div>
+
+  <!-- =======================================================================
+       4. LOGIKA APLIKASI FRONTEND (HARDENED & TERHUBUNG KE APPS SCRIPT LIVE)
+       ======================================================================= -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* ---------------------------------------------------------------------
+       * A. KONFIGURASI & STATE IN-MEMORY (TANPA DATA SANTRI/SANDI DI FRONTEND)
+       * --------------------------------------------------------------------- */
+      const API_URL = 'https://script.google.com/macros/s/AKfycbwUEaNFY9BiLjFWh5mcEJJFoA4omL7wofgS_iA533HB4AUmIJfI5laxxsrAO2wIvP5wcw/exec';
+      const SESSION_STORAGE_KEY = 'pantaulibursantri_auth_v1';
+      const DRAFT_KEY_PREFIX = 'pls_draft_yaumi_';
+      const IDLE_LIMIT_SECONDS = 300; // 5 menit sinkron dengan TTL server
+
+      const SHOLAT_IDS = ['sh_subuh', 'sh_dzuhur', 'sh_ashar', 'sh_maghrib', 'sh_isya'];
+      const SHOLAT_SHORT = { sh_subuh: 'S', sh_dzuhur: 'D', sh_ashar: 'A', sh_maghrib: 'M', sh_isya: 'I' };
+      const DEFAULT_SHOLAT_OPSI = [
+        { label: 'Berjamaah tanpa masbuk', persen: 100 },
+        { label: 'Berjamaah masbuk', persen: 80 },
+        { label: 'Sendiri', persen: 50 },
+        { label: 'Udzur', persen: 0 }
+      ];
+
+      const state = {
+        token: null,
+        user: null,
+        currentView: '',
+        idleSecondsLeft: IDLE_LIMIT_SECONDS,
+        idleInterval: null,
+        charts: [],
+        // Cache sementara di memori selama sesi aktif
+        santriHome: null,
+        draftValues: {},
+        harianData: null,
+        harianFilter: { date: '', kelas: 'all', search: '', status: 'all' },
+        bulananData: null,
+        bulananFilter: { days: 14, kelas: 'all', search: '' },
+        adminData: null,
+        adminTab: 'santri',
+        adminSantriFilter: { kelas: 'all', search: '' },
+        auditLogs: [],
+        pendingTugasFiles: {}
+      };
+
+      /* ---------------------------------------------------------------------
+       * B. HELPER KEAMANAN, FORMAT & API CLIENT
+       * --------------------------------------------------------------------- */
+      function escapeHtml(str) {
+        return String(str === null || str === undefined ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function formatDateID(dateStr) {
+        if (!dateStr) return '-';
+        const parts = String(dateStr).split('-');
+        if (parts.length !== 3) return dateStr;
+        const bulan = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+        const mIdx = Math.max(0, Math.min(11, parseInt(parts[1], 10) - 1));
+        return parseInt(parts[2], 10) + ' ' + bulan[mIdx] + ' ' + parts[0];
+      }
+
+      function getPredicateMeta(score) {
+        if (score >= 85) return { label: 'Mumtaz', cls: 'bg-emerald-100 text-emerald-800 border-emerald-200' };
+        if (score >= 70) return { label: 'Jayyid Jiddan', cls: 'bg-sky-100 text-sky-800 border-sky-200' };
+        if (score >= 55) return { label: 'Jayyid', cls: 'bg-amber-100 text-amber-800 border-amber-200' };
+        return { label: 'Perlu Pembinaan', cls: 'bg-rose-100 text-rose-800 border-rose-200' };
+      }
+
+      function getSholatBadgeClass(val) {
+        if (val === 'Berjamaah tanpa masbuk') return 'bg-emerald-600 text-white';
+        if (val === 'Berjamaah masbuk') return 'bg-amber-500 text-white';
+        if (val === 'Sendiri') return 'bg-sky-500 text-white';
+        if (val === 'Udzur') return 'bg-slate-400 text-white';
+        return 'bg-slate-100 text-slate-400 border border-slate-200';
+      }
+
+      function showToast(message, type) {
+        const container = document.getElementById('toast-container');
+        const el = document.createElement('div');
+        const styles = type === 'error'
+          ? 'bg-rose-700 text-white border-rose-800'
+          : type === 'warning'
+            ? 'bg-amber-600 text-white border-amber-700'
+            : 'bg-emerald-900 text-white border-emerald-950';
+        const iconName = type === 'error' ? 'alert-triangle' : type === 'warning' ? 'info' : 'check-circle-2';
+        el.className = 'pointer-events-auto rounded-2xl border shadow-xl px-4 py-3 text-xs font-semibold flex items-center gap-2.5 transition-all duration-300 opacity-0 translate-y-2 ' + styles;
+        el.innerHTML = '<i data-lucide="' + iconName + '" class="w-4 h-4 shrink-0"></i><span>' + escapeHtml(message) + '</span>';
+        container.appendChild(el);
+        lucide.createIcons({ nodes: [el] });
+        requestAnimationFrame(() => el.classList.remove('opacity-0', 'translate-y-2'));
+        setTimeout(() => {
+          el.classList.add('opacity-0', 'translate-y-2');
+          setTimeout(() => el.remove(), 300);
+        }, 3600);
+      }
+
+      async function apiCall(action, payload, retries) {
+        const maxRetry = retries === undefined ? 2 : retries;
+        let lastErr = null;
+        for (let attempt = 0; attempt <= maxRetry; attempt++) {
+          try {
+            const res = await fetch(API_URL, {
+              method: 'POST',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify({
+                action: action,
+                token: state.token || '',
+                payload: payload || {}
+              })
+            });
+            const data = await res.json();
+            if (!data.ok) {
+              if (data.code === 401 && action !== 'login') {
+                handleForceLogout('Sesi Anda telah berakhir. Silakan masuk kembali.');
+              }
+              if (data.code === 503 && attempt < maxRetry) {
+                await new Promise(r => setTimeout(r, 900 * (attempt + 1)));
+                continue;
+              }
+              throw new Error(data.error || 'Permintaan ditolak oleh server.');
+            }
+            resetIdleTimer();
+            return data;
+          } catch (err) {
+            lastErr = err;
+            if (attempt < maxRetry && String(err.message || '').indexOf('Failed to fetch') !== -1) {
+              await new Promise(r => setTimeout(r, 800 * (attempt + 1)));
+              continue;
+            }
+            break;
+          }
+        }
+        throw lastErr || new Error('Gagal terhubung ke server.');
+      }
+
+      function renderSkeleton(rowsCount) {
+        const count = rowsCount || 3;
+        let html = '<div class="space-y-4">';
+        html += '<div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">';
+        for (let i = 0; i < 4; i++) html += '<div class="h-24 rounded-2xl skeleton"></div>';
+        html += '</div>';
+        for (let i = 0; i < count; i++) html += '<div class="h-32 rounded-2xl skeleton"></div>';
+        html += '</div>';
+        return html;
+      }
+
+      function observeRevealCards() {
+        const cards = document.querySelectorAll('.reveal-card');
+        if (!('IntersectionObserver' in window)) {
+          cards.forEach(c => c.classList.add('is-visible'));
+          return;
+        }
+        const obs = new IntersectionObserver((entries) => {
+          entries.forEach(entry => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-visible');
+              obs.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.06 });
+        cards.forEach(c => obs.observe(c));
+      }
+
+      function destroyCharts() {
+        state.charts.forEach(ch => { try { ch.destroy(); } catch (e) {} });
+        state.charts = [];
+      }
+
+      /* ---------------------------------------------------------------------
+       * C. MANAJEMEN SESI, AUTO-LOGOUT 5 MENIT & NAVIGASI RBAC
+       * --------------------------------------------------------------------- */
+      function resetIdleTimer() {
+        state.idleSecondsLeft = IDLE_LIMIT_SECONDS;
+        updateIdleBadge();
+      }
+
+      function updateIdleBadge() {
+        const el = document.getElementById('idle-timer-text');
+        if (!el) return;
+        const m = String(Math.floor(state.idleSecondsLeft / 60)).padStart(2, '0');
+        const s = String(state.idleSecondsLeft % 60).padStart(2, '0');
+        el.textContent = m + ':' + s;
+      }
+
+      function startIdleWatcher() {
+        stopIdleWatcher();
+        resetIdleTimer();
+        state.idleInterval = setInterval(() => {
+          if (!state.token) return;
+          state.idleSecondsLeft--;
+          updateIdleBadge();
+          if (state.idleSecondsLeft <= 0) {
+            performLogout('Sesi otomatis berakhir karena 5 menit tidak aktif.');
+          }
+        }, 1000);
+      }
+
+      function stopIdleWatcher() {
+        if (state.idleInterval) {
+          clearInterval(state.idleInterval);
+          state.idleInterval = null;
+        }
+      }
+
+      ['click', 'keydown', 'scroll', 'touchstart'].forEach(evt => {
+        window.addEventListener(evt, () => {
+          if (state.token) resetIdleTimer();
+        }, { passive: true });
+      });
+
+      window.addEventListener('scroll', () => {
+        const bar = document.getElementById('scroll-progress-bar');
+        if (!bar) return;
+        const docH = document.documentElement.scrollHeight - window.innerHeight;
+        const pct = docH > 0 ? Math.min(100, Math.max(0, (window.scrollY / docH) * 100)) : 0;
+        bar.style.width = pct.toFixed(1) + '%';
+      }, { passive: true });
+
+      function getMenuForRole(role) {
+        if (role === 'santri') {
+          return [
+            { id: 'santri_yaumi', label: 'Amal Yaumi', icon: 'check-square' },
+            { id: 'santri_tugas', label: 'Tugas Liburan', icon: 'clipboard-list' },
+            { id: 'santri_riwayat', label: 'Riwayat & Nilai', icon: 'calendar-days' }
+          ];
+        }
+        const items = [
+          { id: 'monitor_harian', label: 'Pantau Harian', icon: 'activity' },
+          { id: 'monitor_bulanan', label: 'Rekap & Nilai', icon: 'bar-chart-3' }
+        ];
+        if (role === 'admin') {
+          items.push({ id: 'admin_panel', label: 'Kelola Master', icon: 'sliders-horizontal' });
+        }
+        if (role === 'admin' || role === 'direktur') {
+          items.push({ id: 'audit_log', label: 'Jejak Audit', icon: 'shield-alert' });
+        }
+        return items;
+      }
+
+      function renderNavigation() {
+        const menus = getMenuForRole(state.user.role);
+        const desktopNav = document.getElementById('desktop-nav');
+        const mobileNav = document.getElementById('mobile-nav');
+
+        desktopNav.innerHTML = menus.map(m => {
+          const active = state.currentView === m.id;
+          const cls = active
+            ? 'bg-emerald-800/90 text-white shadow-sm border border-emerald-700/70'
+            : 'text-emerald-200/80 hover:bg-emerald-900/60 hover:text-white border border-transparent';
+          return '<button type="button" data-action="nav" data-view="' + m.id + '" class="spring-tap w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold transition ' + cls + '">' +
+            '<i data-lucide="' + m.icon + '" class="w-4 h-4 shrink-0"></i>' +
+            '<span class="truncate">' + escapeHtml(m.label) + '</span>' +
+          '</button>';
+        }).join('');
+
+        mobileNav.innerHTML = menus.map(m => {
+          const active = state.currentView === m.id;
+          const cls = active ? 'text-emerald-800 bg-emerald-50' : 'text-slate-500';
+          return '<button type="button" data-action="nav" data-view="' + m.id + '" class="spring-tap flex-1 flex flex-col items-center justify-center py-1.5 px-1 rounded-xl transition ' + cls + '">' +
+            '<i data-lucide="' + m.icon + '" class="w-5 h-5 mb-0.5"></i>' +
+            '<span class="text-[10px] font-bold truncate max-w-full">' + escapeHtml(m.label) + '</span>' +
+          '</button>';
+        }).join('');
+
+        lucide.createIcons({ nodes: [desktopNav, mobileNav] });
+      }
+
+      function openAppShell() {
+        document.getElementById('login-view').classList.add('hidden');
+        document.getElementById('app-shell').classList.remove('hidden');
+
+        const user = state.user;
+        const initials = String(user.nama || 'PL').split(' ').slice(0, 2).map(w => w[0] || '').join('').toUpperCase();
+        document.getElementById('sidebar-avatar').textContent = initials || 'PL';
+        document.getElementById('sidebar-user-name').textContent = user.nama;
+        document.getElementById('sidebar-user-role').textContent = user.roleLabel;
+
+        // Kunci filter kelas jika Wali Kelas
+        if (user.role === 'walikelas') {
+          state.harianFilter.kelas = String(user.kelas);
+          state.bulananFilter.kelas = String(user.kelas);
+        } else {
+          state.harianFilter.kelas = 'all';
+          state.bulananFilter.kelas = 'all';
+        }
+
+        startIdleWatcher();
+        const menus = getMenuForRole(user.role);
+        switchView(menus[0].id);
+      }
+
+      function handleForceLogout(reason) {
+        stopIdleWatcher();
+        destroyCharts();
+        sessionStorage.removeItem(SESSION_STORAGE_KEY);
+        state.token = null;
+        state.user = null;
+        state.santriHome = null;
+        state.harianData = null;
+        state.bulananData = null;
+        state.adminData = null;
+        state.auditLogs = [];
+        closeModal();
+
+        document.getElementById('app-shell').classList.add('hidden');
+        document.getElementById('login-view').classList.remove('hidden');
+        document.getElementById('login-password').value = '';
+        if (reason) showToast(reason, 'warning');
+      }
+
+      async function performLogout(reason) {
+        const tok = state.token;
+        if (tok) {
+          try { await apiCall('logout', {}, 0); } catch (e) {}
+        }
+        handleForceLogout(reason || 'Anda telah keluar dari sesi dengan aman.');
+      }
+
+      async function switchView(viewId, forceReload) {
+        state.currentView = viewId;
+        renderNavigation();
+        destroyCharts();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+
+        const main = document.getElementById('main-content');
+        const titleEl = document.getElementById('topbar-title');
+        const subEl = document.getElementById('topbar-subtitle');
+
+        if (viewId === 'santri_yaumi') {
+          titleEl.textContent = 'Amal Yaumi Hari Ini';
+          subEl.textContent = state.user.nama + ' • ' + state.user.roleLabel;
+          await loadAndRenderSantriView('yaumi', forceReload);
+        } else if (viewId === 'santri_tugas') {
+          titleEl.textContent = 'Tugas Liburan';
+          subEl.textContent = 'Catat progres dan unggah bukti foto kegiatan';
+          await loadAndRenderSantriView('tugas', forceReload);
+        } else if (viewId === 'santri_riwayat') {
+          titleEl.textContent = 'Riwayat & Nilai Pribadi';
+          subEl.textContent = 'Rekap konsistensi 14 hari terakhir';
+          await loadAndRenderSantriView('riwayat', forceReload);
+        } else if (viewId === 'monitor_harian') {
+          titleEl.textContent = 'Dasbor Monitoring Harian';
+          subEl.textContent = state.user.role === 'walikelas' ? 'Kelas Binaan: Kelas ' + state.user.kelas : 'Pemantauan Lintas 3 Kelas';
+          await loadAndRenderHarian();
+        } else if (viewId === 'monitor_bulanan') {
+          titleEl.textContent = 'Rekap Bulanan, Nilai & Kesimpulan';
+          subEl.textContent = 'Analisis otomatis kedisiplinan ibadah & tugas liburan';
+          await loadAndRenderBulanan();
+        } else if (viewId === 'admin_panel') {
+          titleEl.textContent = 'Panel Admin — Master Data';
+          subEl.textContent = 'Kelola santri, jenis amalan, dan tugas liburan';
+          await loadAndRenderAdmin(forceReload);
+        } else if (viewId === 'audit_log') {
+          titleEl.textContent = 'Jejak Audit Keamanan';
+          subEl.textContent = '100 aktivitas sistem & perubahan data terbaru';
+          await loadAndRenderAuditLog();
+        } else {
+          main.innerHTML = '';
+        }
+      }
+
+      /* ---------------------------------------------------------------------
+       * D. MODUL SANTRI (YAUMI, TUGAS + UPLOAD DRIVE, RIWAYAT)
+       * --------------------------------------------------------------------- */
+      function computeLocalScore(values, amalanList) {
+        const totalW = amalanList.reduce((s, a) => s + Number(a.bobot || 0), 0);
+        if (totalW <= 0) return 0;
+        let earned = 0;
+        amalanList.forEach(a => {
+          const val = values[a.id];
+          if (a.tipe === 'pilihan') {
+            const opt = (a.opsi || []).find(o => o.label === val);
+            if (opt) earned += Number(a.bobot) * (Number(opt.persen || 0) / 100);
+          } else if (a.tipe === 'checkbox') {
+            if (val === true) earned += Number(a.bobot);
+          } else {
+            const ratio = Math.min(1, Number(val || 0) / Math.max(1, Number(a.target || 1)));
+            earned += Number(a.bobot) * ratio;
+          }
+        });
+        return Math.round((earned / totalW) * 100);
+      }
+
+      function saveDraftToLocal() {
+        if (!state.user || !state.santriHome) return;
+        const key = DRAFT_KEY_PREFIX + state.user.userId + '_' + state.santriHome.today;
+        try { localStorage.setItem(key, JSON.stringify(state.draftValues)); } catch (e) {}
+      }
+
+      function loadDraftOrServerValues(homeData) {
+        const base = (homeData.todayLog && homeData.todayLog.values) ? Object.assign({}, homeData.todayLog.values) : {};
+        const key = DRAFT_KEY_PREFIX + state.user.userId + '_' + homeData.today;
+        try {
+          const raw = localStorage.getItem(key);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            return Object.assign({}, base, parsed);
+          }
+        } catch (e) {}
+        return base;
+      }
+
+      async function loadAndRenderSantriView(subMode, forceReload) {
+        const main = document.getElementById('main-content');
+        if (!state.santriHome || forceReload) {
+          main.innerHTML = renderSkeleton(3);
+          try {
+            state.santriHome = await apiCall('getSantriHome', {});
+            state.draftValues = loadDraftOrServerValues(state.santriHome);
+          } catch (err) {
+            main.innerHTML = '<div class="rounded-2xl bg-rose-50 border border-rose-200 p-5 text-sm text-rose-700 font-semibold">' + escapeHtml(err.message) + '</div>';
+            return;
+          }
+        }
+        if (subMode === 'yaumi') renderSantriYaumi();
+        else if (subMode === 'tugas') renderSantriTugas();
+        else renderSantriRiwayat();
+      }
+
+      function renderSantriYaumi() {
+        const data = state.santriHome;
+        const amalan = data.amalan || [];
+        const liveScore = computeLocalScore(state.draftValues, amalan);
+        const pred = getPredicateMeta(liveScore);
+        const alreadySaved = !!data.todayLog;
+
+        let html = '';
+        // Banner Sapaan & Live Score
+        html += '<div class="reveal-card rounded-3xl bg-gradient-to-br from-emerald-900 via-emerald-800 to-emerald-950 text-white p-5 sm:p-6 shadow-lg relative overflow-hidden">';
+        html += '  <div class="pointer-events-none absolute -right-10 -top-10 w-44 h-44 rounded-full bg-amber-400/15 blur-2xl"></div>';
+        html += '  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 relative z-10">';
+        html += '    <div>';
+        html += '      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-emerald-100 text-[11px] font-bold mb-2">';
+        html += '        <i data-lucide="calendar" class="w-3.5 h-3.5 text-amber-300"></i>';
+        html += '        <span>' + escapeHtml(formatDateID(data.today)) + '</span>';
+        html += '        <span>•</span>';
+        html += '        <span class="text-amber-300">' + data.streak + ' Hari Streak</span>';
+        html += '      </div>';
+        html += '      <h3 class="text-xl sm:text-2xl font-extrabold tracking-tight">Assalamu\'alaikum, ' + escapeHtml(state.user.nama) + '</h3>';
+        html += '      <p class="text-xs text-emerald-200 mt-1">' + (alreadySaved ? 'Laporan hari ini sudah tersimpan (terakhir ' + escapeHtml(data.todayLog.updatedAt) + '). Anda masih dapat memperbaruinya.' : 'Isi amalan harianmu dengan jujur. Draf otomatis tersimpan sementara di HP.') + '</p>';
+        html += '    </div>';
+        html += '    <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl px-5 py-3.5 text-center shrink-0">';
+        html += '      <p class="text-[11px] uppercase tracking-wider text-emerald-200 font-bold">Skor Hari Ini</p>';
+        html += '      <p id="santri-live-score" class="text-3xl font-extrabold text-amber-300 mt-0.5">' + liveScore + '<span class="text-sm font-semibold text-emerald-200">/100</span></p>';
+        html += '      <span id="santri-live-pred" class="inline-block mt-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-white/20 text-white">' + escapeHtml(pred.label) + '</span>';
+        html += '    </div>';
+        html += '  </div>';
+        html += '  <div class="mt-4">';
+        html += '    <div class="h-2 rounded-full bg-emerald-950/60 overflow-hidden">';
+        html += '      <div id="santri-live-bar" class="h-full bg-gradient-to-r from-amber-300 to-emerald-300 rounded-full transition-all duration-300" style="width:' + liveScore + '%"></div>';
+        html += '    </div>';
+        html += '  </div>';
+        html += '</div>';
+
+        // Kelompokkan kategori amalan
+        const categories = ['Wajib', 'Tahfidz', 'Sunnah', 'Adab'];
+        categories.forEach(cat => {
+          const list = amalan.filter(a => a.kategori === cat);
+          if (list.length === 0) return;
+
+          html += '<div class="reveal-card space-y-3">';
+          html += '  <div class="flex items-center justify-between">';
+          html += '    <h4 class="text-sm font-extrabold text-slate-800 flex items-center gap-2">';
+          html += '      <span class="w-2 h-5 rounded-full ' + (cat === 'Wajib' ? 'bg-emerald-700' : cat === 'Tahfidz' ? 'bg-amber-500' : cat === 'Sunnah' ? 'bg-sky-600' : 'bg-purple-600') + '"></span>';
+          html += '      Amalan ' + escapeHtml(cat);
+          html += '    </h4>';
+          html += '    <span class="text-[11px] font-semibold text-slate-400">' + list.length + ' item</span>';
+          html += '  </div>';
+
+          html += '  <div class="grid grid-cols-1 md:grid-cols-2 gap-3">';
+          list.forEach(am => {
+            const val = state.draftValues[am.id];
+            if (am.tipe === 'pilihan') {
+              html += '<div class="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-sm space-y-3">';
+              html += '  <div class="flex items-center justify-between gap-2">';
+              html += '    <p class="text-sm font-bold text-slate-900">' + escapeHtml(am.nama) + '</p>';
+              html += '    <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">Bobot ' + am.bobot + '</span>';
+              html += '  </div>';
+              html += '  <div class="grid grid-cols-2 gap-2">';
+              (am.opsi || DEFAULT_SHOLAT_OPSI).forEach((opt, idx) => {
+                const isSelected = val === opt.label;
+                const activeCls = isSelected
+                  ? (opt.persen >= 100 ? 'bg-emerald-700 text-white border-emerald-700 shadow-sm'
+                    : opt.persen >= 75 ? 'bg-amber-500 text-white border-amber-500 shadow-sm'
+                    : opt.persen >= 40 ? 'bg-sky-600 text-white border-sky-600 shadow-sm'
+                    : 'bg-slate-600 text-white border-slate-600 shadow-sm')
+                  : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200';
+                html += '<button type="button" data-action="set-pilihan" data-amalan-id="' + escapeHtml(am.id) + '" data-label="' + escapeHtml(opt.label) + '" ' +
+                  'class="spring-tap text-left px-3 py-2.5 rounded-xl border text-xs font-bold leading-snug ' + activeCls + '">' +
+                  '<span class="opacity-75 mr-1">' + (idx + 1) + '.</span>' + escapeHtml(opt.label) +
+                  '<span class="block text-[10px] font-medium opacity-80 mt-0.5">' + opt.persen + '% skor</span>' +
+                '</button>';
+              });
+              html += '  </div>';
+              html += '</div>';
+            } else if (am.tipe === 'number') {
+              const numVal = Number(val || 0);
+              const reached = numVal >= Number(am.target || 1);
+              html += '<div class="bg-white rounded-2xl border ' + (reached ? 'border-emerald-300 bg-emerald-50/30' : 'border-slate-200/90') + ' p-4 shadow-sm flex items-center justify-between gap-3">';
+              html += '  <div class="min-w-0">';
+              html += '    <p class="text-sm font-bold text-slate-900">' + escapeHtml(am.nama) + '</p>';
+              html += '    <p class="text-[11px] text-slate-500 mt-0.5">Target: <b>' + am.target + ' ' + escapeHtml(am.satuan) + '</b> • Bobot ' + am.bobot + '</p>';
+              html += '  </div>';
+              html += '  <div class="flex items-center gap-1.5 shrink-0">';
+              html += '    <button type="button" data-action="step-number" data-amalan-id="' + escapeHtml(am.id) + '" data-delta="-1" class="spring-tap w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold flex items-center justify-center">−</button>';
+              html += '    <input type="number" min="0" max="1000" data-action="input-number" data-amalan-id="' + escapeHtml(am.id) + '" value="' + numVal + '" class="w-14 h-9 text-center text-sm font-extrabold rounded-xl border border-slate-200 bg-white focus:border-emerald-600 outline-none" />';
+              html += '    <button type="button" data-action="step-number" data-amalan-id="' + escapeHtml(am.id) + '" data-delta="1" class="spring-tap w-9 h-9 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold flex items-center justify-center">+</button>';
+              html += '  </div>';
+              html += '</div>';
+            } else {
+              const checked = val === true;
+              html += '<button type="button" data-action="toggle-check" data-amalan-id="' + escapeHtml(am.id) + '" ' +
+                'class="spring-tap text-left bg-white rounded-2xl border p-4 shadow-sm flex items-center justify-between gap-3 ' + (checked ? 'border-emerald-500 bg-emerald-50/50' : 'border-slate-200/90 hover:border-emerald-300') + '">';
+              html += '  <div>';
+              html += '    <p class="text-sm font-bold text-slate-900">' + escapeHtml(am.nama) + '</p>';
+              html += '    <p class="text-[11px] text-slate-500 mt-0.5">Bobot ' + am.bobot + ' poin</p>';
+              html += '  </div>';
+              html += '  <span class="w-7 h-7 rounded-xl flex items-center justify-center shrink-0 transition ' + (checked ? 'bg-emerald-600 text-white shadow-sm' : 'bg-slate-100 text-slate-300 border border-slate-200') + '">';
+              html += '    <i data-lucide="check" class="w-4 h-4"></i>';
+              html += '  </span>';
+              html += '</button>';
+            }
+          });
+          html += '  </div>';
+          html += '</div>';
+        });
+
+        // Tombol Simpan Melayang Rapi
+        html += '<div class="reveal-card sticky bottom-20 lg:bottom-4 z-10 pt-2">';
+        html += '  <button type="button" id="btn-submit-yaumi" data-action="submit-yaumi" class="spring-tap w-full py-4 rounded-2xl bg-emerald-800 hover:bg-emerald-900 text-white font-extrabold text-sm shadow-xl shadow-emerald-900/25 flex items-center justify-center gap-2.5">';
+        html += '    <i data-lucide="save" class="w-5 h-5"></i>';
+        html += '    <span>' + (alreadySaved ? 'Perbarui Laporan Amal Yaumi Hari Ini' : 'Simpan Laporan Amal Yaumi Hari Ini') + '</span>';
+        html += '  </button>';
+        html += '</div>';
+
+        const main = document.getElementById('main-content');
+        main.innerHTML = html;
+        lucide.createIcons({ nodes: [main] });
+        observeRevealCards();
+      }
+
+      function renderSantriTugas() {
+        const data = state.santriHome;
+        const tugasList = data.tugas || [];
+        const logs = data.tugasLogs || {};
+
+        let html = '<div class="reveal-card grid grid-cols-1 md:grid-cols-2 gap-4">';
+        if (tugasList.length === 0) {
+          html += '<div class="col-span-full rounded-2xl bg-white border border-slate-200 p-8 text-center text-sm text-slate-500">Belum ada tugas liburan aktif untuk kelas Anda.</div>';
+        }
+        tugasList.forEach(t => {
+          const rec = logs[t.id] || { status: 'Belum Mulai', catatan: '', fileId: '', fileName: '' };
+          const statusCls = rec.status === 'Selesai' ? 'bg-emerald-100 text-emerald-800' : rec.status === 'Proses' ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-600';
+
+          html += '<div class="bg-white rounded-3xl border border-slate-200/90 p-5 shadow-sm flex flex-col justify-between gap-4">';
+          html += '  <div class="space-y-2">';
+          html += '    <div class="flex items-start justify-between gap-2">';
+          html += '      <h4 class="text-base font-extrabold text-slate-900">' + escapeHtml(t.judul) + '</h4>';
+          html += '      <span class="px-2.5 py-1 rounded-full text-[11px] font-bold shrink-0 ' + statusCls + '">' + escapeHtml(rec.status) + '</span>';
+          html += '    </div>';
+          html += '    <p class="text-xs text-slate-600 leading-relaxed">' + escapeHtml(t.deskripsi) + '</p>';
+          html += '    <p class="text-[11px] font-semibold text-slate-400 flex items-center gap-1.5"><i data-lucide="calendar-clock" class="w-3.5 h-3.5"></i> Tenggat: ' + escapeHtml(formatDateID(t.deadline)) + '</p>';
+          html += '  </div>';
+
+          html += '  <div class="space-y-3 pt-3 border-t border-slate-100">';
+          html += '    <div>';
+          html += '      <label class="block text-[11px] font-bold text-slate-600 mb-1">Status Progres</label>';
+          html += '      <select id="tugas-status-' + escapeHtml(t.id) + '" class="w-full px-3 py-2.5 text-xs font-bold rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-emerald-600 outline-none">';
+          ['Belum Mulai', 'Proses', 'Selesai'].forEach(st => {
+            html += '<option value="' + st + '"' + (rec.status === st ? ' selected' : '') + '>' + st + '</option>';
+          });
+          html += '      </select>';
+          html += '    </div>';
+
+          html += '    <div>';
+          html += '      <label class="block text-[11px] font-bold text-slate-600 mb-1">Catatan Progres (maks 300 karakter)</label>';
+          html += '      <textarea id="tugas-catatan-' + escapeHtml(t.id) + '" rows="2" maxlength="300" placeholder="Tuliskan progres atau keterangan tugas..." class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-emerald-600 outline-none">' + escapeHtml(rec.catatan || '') + '</textarea>';
+          html += '    </div>';
+
+          html += '    <div>';
+          html += '      <label class="block text-[11px] font-bold text-slate-600 mb-1">Unggah Bukti Foto (Opsional, JPG/PNG/WebP maks 2 MB)</label>';
+          html += '      <input type="file" accept="image/jpeg,image/png,image/webp" data-action="pick-tugas-file" data-tugas-id="' + escapeHtml(t.id) + '" class="block w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-emerald-50 file:text-emerald-800 hover:file:bg-emerald-100" />';
+          if (rec.fileId) {
+            html += '      <div class="mt-2 flex items-center justify-between bg-emerald-50/70 border border-emerald-200 rounded-xl px-3 py-2 text-[11px]">';
+            html += '        <span class="text-emerald-900 font-semibold truncate mr-2">Tersimpan: ' + escapeHtml(rec.fileName || 'Bukti Foto') + '</span>';
+            html += '        <button type="button" data-action="preview-bukti" data-file-id="' + escapeHtml(rec.fileId) + '" class="font-bold text-emerald-700 hover:underline shrink-0">Lihat Foto</button>';
+            html += '      </div>';
+          }
+          html += '    </div>';
+
+          html += '    <button type="button" data-action="save-tugas" data-tugas-id="' + escapeHtml(t.id) + '" class="spring-tap w-full py-2.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-bold flex items-center justify-center gap-2">';
+          html += '      <i data-lucide="upload-cloud" class="w-4 h-4"></i> Simpan Progres Tugas';
+          html += '    </button>';
+          html += '  </div>';
+          html += '</div>';
+        });
+        html += '</div>';
+
+        const main = document.getElementById('main-content');
+        main.innerHTML = html;
+        lucide.createIcons({ nodes: [main] });
+        observeRevealCards();
+      }
+
+      function renderSantriRiwayat() {
+        const data = state.santriHome;
+        const ev = data.evaluation;
+        const pred = getPredicateMeta(ev.nilaiAkhir);
+
+        let html = '';
+        html += '<div class="reveal-card grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">';
+        html += buildKpiCard('Nilai Akhir Sementara', ev.nilaiAkhir, pred.label, 'award', 'emerald');
+        html += buildKpiCard('Nilai Amal Yaumi', ev.nilaiYaumi, 'Kepatuhan ' + ev.compliancePct + '%', 'check-circle-2', 'sky');
+        html += buildKpiCard('Nilai Tugas Liburan', ev.nilaiTugas, 'Bobot 25% akhir', 'clipboard-check', 'amber');
+        html += buildKpiCard('Streak Aktif', data.streak + ' Hari', ev.filledDays + ' / ' + ev.totalDays + ' hari terisi', 'flame', 'purple');
+        html += '</div>';
+
+        html += '<div class="reveal-card bg-white rounded-3xl border border-slate-200/90 p-5 shadow-sm">';
+        html += '  <h4 class="text-sm font-extrabold text-slate-900 mb-4">Kalender Pengisian 14 Hari Terakhir</h4>';
+        html += '  <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-2.5">';
+        (data.dates || []).forEach(d => {
+          const l = (data.historyLogs || {})[d];
+          const cls = l
+            ? (l.score >= 85 ? 'bg-emerald-50 border-emerald-300 text-emerald-900' : l.score >= 65 ? 'bg-amber-50 border-amber-300 text-amber-900' : 'bg-rose-50 border-rose-200 text-rose-800')
+            : 'bg-slate-50 border-slate-200 text-slate-400';
+          html += '<div class="rounded-2xl border p-3 text-center ' + cls + '">';
+          html += '  <p class="text-[11px] font-bold">' + escapeHtml(formatDateID(d)) + '</p>';
+          html += '  <p class="text-xl font-extrabold mt-1">' + (l ? l.score : '—') + '</p>';
+          html += '  <p class="text-[10px] font-semibold mt-0.5">' + (l ? 'Terisi' : 'Kosong') + '</p>';
+          html += '</div>';
+        });
+        html += '  </div>';
+        html += '</div>';
+
+        const main = document.getElementById('main-content');
+        main.innerHTML = html;
+        lucide.createIcons({ nodes: [main] });
+        observeRevealCards();
+      }
+
+      /* ---------------------------------------------------------------------
+       * E. MODUL MONITORING HARIAN (WALI KELAS, KESANTRIAN, DIREKTUR, ADMIN)
+       * --------------------------------------------------------------------- */
+      async function loadAndRenderHarian() {
+        const main = document.getElementById('main-content');
+        main.innerHTML = renderSkeleton(2);
+        try {
+          const data = await apiCall('getDashboardHarian', {
+            date: state.harianFilter.date || '',
+            kelas: state.harianFilter.kelas
+          });
+          state.harianData = data;
+          state.harianFilter.date = data.date;
+          renderHarianContent();
+        } catch (err) {
+          main.innerHTML = '<div class="rounded-2xl bg-rose-50 border border-rose-200 p-5 text-sm text-rose-700 font-semibold">' + escapeHtml(err.message) + '</div>';
+        }
+      }
+
+      function renderHarianContent() {
+        const data = state.harianData;
+        const s = data.summary;
+        const isWali = state.user.role === 'walikelas';
+        const q = (state.harianFilter.search || '').toLowerCase();
+        const stFilter = state.harianFilter.status;
+
+        const filteredRows = (data.rows || []).filter(r => {
+          if (stFilter === 'filled' && !r.filled) return false;
+          if (stFilter === 'unfilled' && r.filled) return false;
+          if (q && r.santri.nama.toLowerCase().indexOf(q) === -1 && r.santri.nis.toLowerCase().indexOf(q) === -1) return false;
+          return true;
+        });
+
+        let html = '';
+        // Filter Bar
+        html += '<div class="reveal-card bg-white rounded-2xl border border-slate-200/90 p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">';
+        html += '  <div class="flex flex-wrap items-center gap-2">';
+        html += '    <input type="date" id="harian-date-input" value="' + escapeHtml(data.date) + '" class="px-3 py-2 text-xs font-bold rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-emerald-600 outline-none" />';
+        if (!isWali) {
+          html += '    <div class="inline-flex rounded-xl bg-slate-100 p-1">';
+          [{ v: 'all', l: 'Semua' }, { v: '1', l: 'Kls 1' }, { v: '2', l: 'Kls 2' }, { v: '3', l: 'Kls 3' }].forEach(k => {
+            const act = state.harianFilter.kelas === k.v ? 'bg-emerald-800 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900';
+            html += '<button type="button" data-action="harian-kelas" data-kelas="' + k.v + '" class="px-3 py-1.5 rounded-lg text-xs font-bold transition ' + act + '">' + k.l + '</button>';
+          });
+          html += '    </div>';
+        }
+        html += '  </div>';
+        html += '  <div class="flex flex-wrap items-center gap-2 flex-1 sm:flex-initial justify-end">';
+        html += '    <select id="harian-status-select" class="px-3 py-2 text-xs font-bold rounded-xl border border-slate-200 bg-slate-50 outline-none">';
+        html += '      <option value="all"' + (stFilter === 'all' ? ' selected' : '') + '>Semua Status</option>';
+        html += '      <option value="filled"' + (stFilter === 'filled' ? ' selected' : '') + '>Sudah Isi</option>';
+        html += '      <option value="unfilled"' + (stFilter === 'unfilled' ? ' selected' : '') + '>Belum Isi</option>';
+        html += '    </select>';
+        html += '    <input type="search" id="harian-search-input" value="' + escapeHtml(state.harianFilter.search) + '" placeholder="Cari nama / NIS..." class="w-full sm:w-48 px-3 py-2 text-xs rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-emerald-600 outline-none" />';
+        html += '  </div>';
+        html += '</div>';
+
+        // 4 Kartu KPI
+        html += '<div class="reveal-card grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">';
+        html += buildKpiCard('Total Santri', s.totalSantri, 'Aktif dipantau', 'users', 'slate');
+        html += buildKpiCard('Sudah Mengisi', s.filledCount, s.pctFilled + '% kepatuhan', 'check-circle-2', 'emerald');
+        html += buildKpiCard('Belum Mengisi', s.unfilledCount, 'Perlu diingatkan', 'clock-alert', 'rose');
+        html += buildKpiCard('Rata-rata Skor', s.avgScore, 'Dari yang sudah isi', 'sparkles', 'amber');
+        html += '</div>';
+
+        // Legenda Sholat 5 Waktu
+        html += '<div class="reveal-card flex flex-wrap items-center gap-2 text-[11px] font-semibold text-slate-600 bg-white rounded-2xl border border-slate-200/80 px-4 py-2.5">';
+        html += '  <span class="font-extrabold text-slate-800 mr-1">Badge Sholat (S/D/A/M/I):</span>';
+        html += '  <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span> Tanpa Masbuk</span>';
+        html += '  <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> Masbuk</span>';
+        html += '  <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-sky-500"></span> Sendiri</span>';
+        html += '  <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-slate-400"></span> Udzur</span>';
+        html += '</div>';
+
+        // Tabel Santri Harian
+        html += '<div class="reveal-card bg-white rounded-3xl border border-slate-200/90 shadow-sm overflow-hidden">';
+        html += '  <div class="overflow-x-auto">';
+        html += '    <table class="w-full text-left border-collapse">';
+        html += '      <thead><tr class="bg-slate-50 border-b border-slate-200 text-[11px] uppercase tracking-wider text-slate-500 font-bold">';
+        html += '        <th class="py-3.5 px-4">Santri</th>';
+        html += '        <th class="py-3.5 px-3">Kelas</th>';
+        html += '        <th class="py-3.5 px-3">Sholat 5 Waktu</th>';
+        html += '        <th class="py-3.5 px-3">Status &amp; Skor</th>';
+        html += '        <th class="py-3.5 px-4 text-right">Detail</th>';
+        html += '      </tr></thead><tbody class="divide-y divide-slate-100 text-xs">';
+
+        if (filteredRows.length === 0) {
+          html += '<tr><td colspan="5" class="py-8 text-center text-slate-400 font-semibold">Tidak ada data santri yang cocok dengan filter.</td></tr>';
+        }
+        filteredRows.forEach(r => {
+          const vals = r.log ? (r.log.values || {}) : {};
+          html += '<tr class="hover:bg-slate-50/80 transition">';
+          html += '  <td class="py-3 px-4"><p class="font-bold text-slate-900">' + escapeHtml(r.santri.nama) + '</p><p class="text-[11px] text-slate-400">' + escapeHtml(r.santri.nis) + ' • ' + escapeHtml(r.santri.asal) + '</p></td>';
+          html += '  <td class="py-3 px-3"><span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 font-bold text-[11px]">Kelas ' + escapeHtml(r.santri.kelas) + '</span></td>';
+          html += '  <td class="py-3 px-3"><div class="flex items-center gap-1">';
+          SHOLAT_IDS.forEach(sid => {
+            const v = vals[sid] || '';
+            html += '<span title="' + escapeHtml(sid.replace('sh_', '').toUpperCase() + ': ' + (v || 'Belum diisi')) + '" class="w-6 h-6 rounded-lg text-[10px] font-extrabold flex items-center justify-center ' + getSholatBadgeClass(v) + '">' + SHOLAT_SHORT[sid] + '</span>';
+          });
+          html += '  </div></td>';
+          html += '  <td class="py-3 px-3">';
+          if (r.filled) {
+            const p = getPredicateMeta(r.log.score);
+            html += '<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border font-bold text-[11px] ' + p.cls + '">' + r.log.score + ' • ' + escapeHtml(p.label) + '</span>';
+          } else {
+            html += '<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200 font-bold text-[11px]">Belum Isi</span>';
+          }
+          html += '  </td>';
+          html += '  <td class="py-3 px-4 text-right">';
+          if (r.filled) {
+            html += '<button type="button" data-action="view-harian-detail" data-santri-id="' + escapeHtml(r.santri.id) + '" class="spring-tap px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-bold text-[11px]">Lihat</button>';
+          } else {
+            html += '<span class="text-[11px] text-slate-300">—</span>';
+          }
+          html += '  </td>';
+          html += '</tr>';
+        });
+        html += '      </tbody></table>';
+        html += '  </div>';
+        html += '</div>';
+
+        const main = document.getElementById('main-content');
+        main.innerHTML = html;
+        lucide.createIcons({ nodes: [main] });
+        observeRevealCards();
+
+        // Bind input filter
+        const dateEl = document.getElementById('harian-date-input');
+        if (dateEl) dateEl.addEventListener('change', e => { state.harianFilter.date = e.target.value; loadAndRenderHarian(); });
+        const stEl = document.getElementById('harian-status-select');
+        if (stEl) stEl.addEventListener('change', e => { state.harianFilter.status = e.target.value; renderHarianContent(); });
+        const searchEl = document.getElementById('harian-search-input');
+        if (searchEl) searchEl.addEventListener('input', e => { state.harianFilter.search = e.target.value; renderHarianContent(); });
+      }
+
+      /* ---------------------------------------------------------------------
+       * F. MODUL MONITORING BULANAN, GRAFIK, NILAI & KESIMPULAN OTOMATIS
+       * --------------------------------------------------------------------- */
+      async function loadAndRenderBulanan() {
+        const main = document.getElementById('main-content');
+        main.innerHTML = renderSkeleton(3);
+        try {
+          const data = await apiCall('getDashboardBulanan', {
+            days: state.bulananFilter.days,
+            kelas: state.bulananFilter.kelas
+          });
+          state.bulananData = data;
+          renderBulananContent();
+        } catch (err) {
+          main.innerHTML = '<div class="rounded-2xl bg-rose-50 border border-rose-200 p-5 text-sm text-rose-700 font-semibold">' + escapeHtml(err.message) + '</div>';
+        }
+      }
+
+      function renderBulananContent() {
+        const data = state.bulananData;
+        const isWali = state.user.role === 'walikelas';
+        const q = (state.bulananFilter.search || '').toLowerCase();
+        const evals = (data.evaluations || []).filter(e => !q || e.santri.nama.toLowerCase().indexOf(q) !== -1 || e.santri.nis.toLowerCase().indexOf(q) !== -1);
+        const strong = data.strongestAmalan ? data.strongestAmalan.nama + ' (' + data.strongestAmalan.pct + '%)' : '-';
+        const weak = data.weakestAmalan ? data.weakestAmalan.nama + ' (' + data.weakestAmalan.pct + '%)' : '-';
+        const udzurCount = (data.sholatDist && data.sholatDist.Udzur) ? data.sholatDist.Udzur : 0;
+
+        let html = '';
+        // Header Khusus Cetak PDF
+        html += '<div class="hidden print:block mb-6 border-b-2 border-emerald-900 pb-3">';
+        html += '  <h1 class="text-xl font-extrabold text-emerald-950">LAPORAN EVALUASI PANTAU LIBUR SANTRI — PPTQ AL HUDA TASIKMALAYA</h1>';
+        html += '  <p class="text-xs text-slate-600">Periode: ' + data.dates.length + ' Hari Terakhir (' + escapeHtml(formatDateID(data.dates[0])) + ' – ' + escapeHtml(formatDateID(data.dates[data.dates.length - 1])) + ') • Cakupan: ' + (data.kelas === 'all' ? 'Seluruh Kelas (1–3)' : 'Kelas ' + escapeHtml(data.kelas)) + '</p>';
+        html += '</div>';
+
+        // Filter & Tombol Cetak
+        html += '<div class="no-print reveal-card bg-white rounded-2xl border border-slate-200/90 p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">';
+        html += '  <div class="flex flex-wrap items-center gap-2">';
+        html += '    <select id="bulanan-days-select" class="px-3 py-2 text-xs font-bold rounded-xl border border-slate-200 bg-slate-50 outline-none">';
+        [7, 14, 30].forEach(d => {
+          html += '<option value="' + d + '"' + (Number(state.bulananFilter.days) === d ? ' selected' : '') + '>' + d + ' Hari Terakhir</option>';
+        });
+        html += '    </select>';
+        if (!isWali) {
+          html += '    <div class="inline-flex rounded-xl bg-slate-100 p-1">';
+          [{ v: 'all', l: 'Semua' }, { v: '1', l: 'Kls 1' }, { v: '2', l: 'Kls 2' }, { v: '3', l: 'Kls 3' }].forEach(k => {
+            const act = state.bulananFilter.kelas === k.v ? 'bg-emerald-800 text-white shadow-sm' : 'text-slate-600';
+            html += '<button type="button" data-action="bulanan-kelas" data-kelas="' + k.v + '" class="px-3 py-1.5 rounded-lg text-xs font-bold transition ' + act + '">' + k.l + '</button>';
+          });
+          html += '    </div>';
+        }
+        html += '  </div>';
+        html += '  <button type="button" data-action="print-report" class="spring-tap px-4 py-2 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-bold flex items-center gap-2">';
+        html += '    <i data-lucide="printer" class="w-4 h-4"></i> Cetak / Simpan PDF';
+        html += '  </button>';
+        html += '</div>';
+
+        // 4 KPI Bulanan
+        html += '<div class="reveal-card grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">';
+        html += buildKpiCard('Rata-rata Nilai Akhir', data.overallAvg, 'Predikat: ' + data.overallPredicate, 'award', 'emerald');
+        html += buildKpiCard('Sholat Tanpa Masbuk', data.pctTanpaMasbuk + '%', 'Dari total sholat terlapor', 'sparkles', 'amber');
+        html += buildKpiCard('Rata-rata Tugas', data.avgTugasAll + '%', 'Penyelesaian tugas liburan', 'clipboard-check', 'sky');
+        html += buildKpiCard('Perlu Pembinaan', data.needCoachingCount + ' Santri', 'Nilai akhir < 65', 'alert-circle', 'rose');
+        html += '</div>';
+
+        // Panel Kesimpulan & Rekomendasi Otomatis
+        html += '<div class="reveal-card print-break-inside rounded-3xl bg-gradient-to-br from-emerald-950 to-emerald-900 text-white p-5 sm:p-6 shadow-lg space-y-3">';
+        html += '  <div class="flex items-center gap-2 text-amber-300 text-xs font-extrabold uppercase tracking-wider">';
+        html += '    <i data-lucide="file-check-2" class="w-4 h-4"></i> Kesimpulan &amp; Analisis Otomatis';
+        html += '  </div>';
+        html += '  <p class="text-sm text-emerald-50 leading-relaxed">';
+        html += '    Selama <b>' + data.dates.length + ' hari terakhir</b>, capaian rata-rata nilai akhir berada pada angka <b class="text-amber-300">' + data.overallAvg + ' (' + escapeHtml(data.overallPredicate) + ')</b> dengan tingkat ketepatan sholat berjamaah tanpa masbuk sebesar <b>' + data.pctTanpaMasbuk + '%</b> dan penyelesaian tugas liburan <b>' + data.avgTugasAll + '%</b>.';
+        html += '  </p>';
+        html += '  <div class="grid grid-cols-1 md:grid-cols-3 gap-3 pt-2 text-xs">';
+        html += '    <div class="rounded-2xl bg-white/10 border border-white/10 p-3.5"><p class="text-emerald-200 font-semibold">Amalan Terkuat</p><p class="font-extrabold text-white mt-1">' + escapeHtml(strong) + '</p></div>';
+        html += '    <div class="rounded-2xl bg-white/10 border border-white/10 p-3.5"><p class="text-emerald-200 font-semibold">Area Perlu Ditingkatkan</p><p class="font-extrabold text-amber-300 mt-1">' + escapeHtml(weak) + '</p></div>';
+        html += '    <div class="rounded-2xl bg-white/10 border border-white/10 p-3.5"><p class="text-emerald-200 font-semibold">Tindak Lanjut &amp; Udzur</p><p class="font-extrabold text-white mt-1">' + data.needCoachingCount + ' santri perlu pembinaan • ' + udzurCount + ' catatan udzur</p></div>';
+        html += '  </div>';
+        html += '</div>';
+
+        // 4 Grafik Chart.js
+        html += '<div class="reveal-card grid grid-cols-1 lg:grid-cols-2 gap-4">';
+        html += '  <div class="print-break-inside bg-white rounded-3xl border border-slate-200/90 p-5 shadow-sm"><h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-700 mb-3">Tren Kepatuhan &amp; Skor Harian</h4><div class="h-60"><canvas id="chart-trend"></canvas></div></div>';
+        html += '  <div class="print-break-inside bg-white rounded-3xl border border-slate-200/90 p-5 shadow-sm"><h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-700 mb-3">Distribusi Kualitas Sholat 5 Waktu</h4><div class="h-60"><canvas id="chart-sholat"></canvas></div></div>';
+        html += '  <div class="print-break-inside bg-white rounded-3xl border border-slate-200/90 p-5 shadow-sm"><h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-700 mb-3">Capaian Rata-rata per Amalan (%)</h4><div class="h-64"><canvas id="chart-amalan"></canvas></div></div>';
+        html += '  <div class="print-break-inside bg-white rounded-3xl border border-slate-200/90 p-5 shadow-sm"><h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-700 mb-3">Perbandingan Rata-rata Nilai per Kelas</h4><div class="h-64"><canvas id="chart-kelas"></canvas></div></div>';
+        html += '</div>';
+
+        // Tabel Peringkat & Nilai Santri
+        html += '<div class="reveal-card bg-white rounded-3xl border border-slate-200/90 shadow-sm overflow-hidden">';
+        html += '  <div class="p-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">';
+        html += '    <h4 class="text-sm font-extrabold text-slate-900">Rekap Nilai &amp; Predikat Santri (' + evals.length + ')</h4>';
+        html += '    <input type="search" id="bulanan-search-input" value="' + escapeHtml(state.bulananFilter.search) + '" placeholder="Cari nama santri..." class="no-print w-full sm:w-52 px-3 py-2 text-xs rounded-xl border border-slate-200 bg-slate-50 outline-none" />';
+        html += '  </div>';
+        html += '  <div class="overflow-x-auto">';
+        html += '    <table class="w-full text-left border-collapse">';
+        html += '      <thead><tr class="bg-slate-50 border-b border-slate-200 text-[11px] uppercase tracking-wider text-slate-500 font-bold">';
+        html += '        <th class="py-3 px-4">#</th><th class="py-3 px-4">Santri</th><th class="py-3 px-3">Kelas</th><th class="py-3 px-3">Kepatuhan</th><th class="py-3 px-3">Yaumi (75%)</th><th class="py-3 px-3">Tugas (25%)</th><th class="py-3 px-4">Nilai Akhir</th>';
+        html += '      </tr></thead><tbody class="divide-y divide-slate-100 text-xs">';
+        evals.forEach((ev, idx) => {
+          const p = getPredicateMeta(ev.nilaiAkhir);
+          html += '<tr class="hover:bg-slate-50/70">';
+          html += '  <td class="py-3 px-4 font-extrabold text-slate-400">' + (idx + 1) + '</td>';
+          html += '  <td class="py-3 px-4"><p class="font-bold text-slate-900">' + escapeHtml(ev.santri.nama) + '</p><p class="text-[11px] text-slate-400">' + escapeHtml(ev.santri.nis) + '</p></td>';
+          html += '  <td class="py-3 px-3 font-semibold text-slate-600">Kelas ' + escapeHtml(ev.santri.kelas) + '</td>';
+          html += '  <td class="py-3 px-3 font-semibold">' + ev.filledDays + '/' + ev.totalDays + ' hari (' + ev.compliancePct + '%)</td>';
+          html += '  <td class="py-3 px-3 font-bold text-slate-700">' + ev.nilaiYaumi + '</td>';
+          html += '  <td class="py-3 px-3 font-bold text-slate-700">' + ev.nilaiTugas + '</td>';
+          html += '  <td class="py-3 px-4"><span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border font-bold text-[11px] ' + p.cls + '">' + ev.nilaiAkhir + ' • ' + escapeHtml(ev.predicate) + '</span></td>';
+          html += '</tr>';
+        });
+        html += '      </tbody></table>';
+        html += '  </div>';
+        html += '</div>';
+
+        const main = document.getElementById('main-content');
+        main.innerHTML = html;
+        lucide.createIcons({ nodes: [main] });
+        observeRevealCards();
+        renderBulananCharts(data);
+
+        const daysEl = document.getElementById('bulanan-days-select');
+        if (daysEl) daysEl.addEventListener('change', e => { state.bulananFilter.days = Number(e.target.value); loadAndRenderBulanan(); });
+        const searchEl = document.getElementById('bulanan-search-input');
+        if (searchEl) searchEl.addEventListener('input', e => { state.bulananFilter.search = e.target.value; renderBulananContent(); });
+      }
+
+      function renderBulananCharts(data) {
+        destroyCharts();
+        const trendCtx = document.getElementById('chart-trend');
+        if (trendCtx) {
+          state.charts.push(new Chart(trendCtx, {
+            type: 'line',
+            data: {
+              labels: data.dailyTrend.map(d => d.date.slice(5)),
+              datasets: [
+                { label: 'Kepatuhan (%)', data: data.dailyTrend.map(d => d.compliancePct), borderColor: '#047857', backgroundColor: 'rgba(4,120,87,0.12)', fill: true, tension: 0.35 },
+                { label: 'Rata-rata Skor', data: data.dailyTrend.map(d => d.avgScore), borderColor: '#d97706', backgroundColor: 'transparent', borderDash: [5, 4], tension: 0.35 }
+              ]
+            },
+            options: { responsive: true, maintainAspectRatio: false, scales: { y: { min: 0, max: 100 } } }
+          }));
+        }
+
+        const sholatCtx = document.getElementById('chart-sholat');
+        if (sholatCtx) {
+          const sd = data.sholatDist || {};
+          state.charts.push(new Chart(sholatCtx, {
+            type: 'doughnut',
+            data: {
+              labels: ['Berjamaah tanpa masbuk', 'Berjamaah masbuk', 'Sendiri', 'Udzur'],
+              datasets: [{
+                data: [sd['Berjamaah tanpa masbuk'] || 0, sd['Berjamaah masbuk'] || 0, sd['Sendiri'] || 0, sd['Udzur'] || 0],
+                backgroundColor: ['#059669', '#f59e0b', '#0ea5e9', '#94a3b8'],
+                borderWidth: 0
+              }]
+            },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } } } }
+          }));
+        }
+
+        const amalanCtx = document.getElementById('chart-amalan');
+        if (amalanCtx) {
+          state.charts.push(new Chart(amalanCtx, {
+            type: 'bar',
+            data: {
+              labels: data.amalanStats.map(a => a.nama),
+              datasets: [{ label: 'Capaian (%)', data: data.amalanStats.map(a => a.pct), backgroundColor: '#065f46', borderRadius: 8 }]
+            },
+            options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, scales: { x: { min: 0, max: 100 } }, plugins: { legend: { display: false } } }
+          }));
+        }
+
+        const kelasCtx = document.getElementById('chart-kelas');
+        if (kelasCtx) {
+          state.charts.push(new Chart(kelasCtx, {
+            type: 'bar',
+            data: {
+              labels: data.classStats.map(c => c.kelas + ' (' + c.count + ')'),
+              datasets: [{ label: 'Rata-rata Nilai Akhir', data: data.classStats.map(c => c.avg), backgroundColor: ['#047857', '#059669', '#d97706'], borderRadius: 10 }]
+            },
+            options: { responsive: true, maintainAspectRatio: false, scales: { y: { min: 0, max: 100 } }, plugins: { legend: { display: false } } }
+          }));
+        }
+      }
+
+      /* ---------------------------------------------------------------------
+       * G. MODUL PANEL ADMIN (CRUD SANTRI, AMALAN + HAPUS 3 OPSI, TUGAS)
+       * --------------------------------------------------------------------- */
+      async function loadAndRenderAdmin(forceReload) {
+        const main = document.getElementById('main-content');
+        if (!state.adminData || forceReload) {
+          main.innerHTML = renderSkeleton(3);
+          try {
+            state.adminData = await apiCall('adminGetMasterData', {});
+          } catch (err) {
+            main.innerHTML = '<div class="rounded-2xl bg-rose-50 border border-rose-200 p-5 text-sm text-rose-700 font-semibold">' + escapeHtml(err.message) + '</div>';
+            return;
+          }
+        }
+        renderAdminContent();
+      }
+
+      function renderAdminContent() {
+        const d = state.adminData;
+        const tab = state.adminTab;
+
+        let html = '';
+        // Tab Switcher
+        html += '<div class="reveal-card bg-white rounded-2xl border border-slate-200/90 p-2 shadow-sm inline-flex flex-wrap gap-1">';
+        [
+          { id: 'santri', label: 'Data Santri (' + d.santri.length + ')', icon: 'users' },
+          { id: 'pengurus', label: 'Pengurus (' + (d.pengurus || []).length + ')', icon: 'user-cog' },
+          { id: 'amalan', label: 'Jenis Amalan (' + d.amalan.length + ')', icon: 'list-checks' },
+          { id: 'tugas', label: 'Tugas Liburan (' + d.tugas.length + ')', icon: 'clipboard-list' }
+        ].forEach(t => {
+          const act = tab === t.id ? 'bg-emerald-800 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100';
+          html += '<button type="button" data-action="admin-tab" data-tab="' + t.id + '" class="spring-tap px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition ' + act + '">' +
+            '<i data-lucide="' + t.icon + '" class="w-4 h-4"></i>' + escapeHtml(t.label) +
+          '</button>';
+        });
+        html += '</div>';
+
+        if (tab === 'santri') {
+          const q = (state.adminSantriFilter.search || '').toLowerCase();
+          const kf = state.adminSantriFilter.kelas;
+          const list = d.santri.filter(s => (kf === 'all' || String(s.kelas) === kf) && (!q || s.nama.toLowerCase().indexOf(q) !== -1 || s.nis.toLowerCase().indexOf(q) !== -1));
+
+          html += '<div class="reveal-card bg-white rounded-3xl border border-slate-200/90 shadow-sm overflow-hidden">';
+          html += '  <div class="p-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">';
+          html += '    <div class="flex flex-wrap items-center gap-2">';
+          html += '      <div class="inline-flex rounded-xl bg-slate-100 p-1">';
+          [{ v: 'all', l: 'Semua' }, { v: '1', l: 'Kls 1' }, { v: '2', l: 'Kls 2' }, { v: '3', l: 'Kls 3' }].forEach(k => {
+            const act = kf === k.v ? 'bg-emerald-800 text-white' : 'text-slate-600';
+            html += '<button type="button" data-action="admin-santri-kelas" data-kelas="' + k.v + '" class="px-3 py-1 rounded-lg text-xs font-bold ' + act + '">' + k.l + '</button>';
+          });
+          html += '      </div>';
+          html += '      <input type="search" id="admin-santri-search" value="' + escapeHtml(state.adminSantriFilter.search) + '" placeholder="Cari nama / NIS..." class="px-3 py-2 text-xs rounded-xl border border-slate-200 bg-slate-50 outline-none" />';
+          html += '    </div>';
+          html += '    <button type="button" data-action="open-santri-modal" class="spring-tap px-4 py-2.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-bold flex items-center gap-2"><i data-lucide="user-plus" class="w-4 h-4"></i> Tambah Santri</button>';
+          html += '  </div>';
+
+          html += '  <div class="overflow-x-auto"><table class="w-full text-left border-collapse">';
+          html += '    <thead><tr class="bg-slate-50 border-b border-slate-200 text-[11px] uppercase text-slate-500 font-bold"><th class="py-3 px-4">Santri</th><th class="py-3 px-3">Kelas</th><th class="py-3 px-3">Asal</th><th class="py-3 px-3">Status</th><th class="py-3 px-4 text-right">Aksi</th></tr></thead>';
+          html += '    <tbody class="divide-y divide-slate-100 text-xs">';
+          list.forEach(s => {
+            html += '<tr class="hover:bg-slate-50/80">';
+            html += '  <td class="py-3 px-4"><p class="font-bold text-slate-900">' + escapeHtml(s.nama) + '</p><p class="text-[11px] text-slate-400">NIS: ' + escapeHtml(s.nis) + '</p></td>';
+            html += '  <td class="py-3 px-3 font-bold text-slate-700">Kelas ' + escapeHtml(s.kelas) + '</td>';
+            html += '  <td class="py-3 px-3 text-slate-600">' + escapeHtml(s.asal || '-') + '</td>';
+            html += '  <td class="py-3 px-3"><span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ' + (s.active ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-500') + '">' + (s.active ? 'Aktif' : 'Nonaktif') + '</span></td>';
+            html += '  <td class="py-3 px-4 text-right whitespace-nowrap space-x-1">';
+            html += '    <button type="button" data-action="open-santri-modal" data-id="' + escapeHtml(s.id) + '" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-[11px]">Edit</button>';
+            html += '    <button type="button" data-action="toggle-santri" data-id="' + escapeHtml(s.id) + '" class="px-2.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 font-bold text-[11px]">' + (s.active ? 'Nonaktifkan' : 'Aktifkan') + '</button>';
+            html += '    <button type="button" data-action="confirm-delete-santri" data-id="' + escapeHtml(s.id) + '" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-[11px]">Hapus</button>';
+            html += '  </td>';
+            html += '</tr>';
+          });
+          html += '    </tbody></table></div></div>';
+        } else if (tab === 'pengurus') {
+          const staffList = d.pengurus || [];
+          html += '<div class="reveal-card bg-white rounded-3xl border border-slate-200/90 shadow-sm overflow-hidden">';
+          html += '  <div class="p-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">';
+          html += '    <div><h4 class="text-sm font-extrabold text-slate-900">Akun Pengurus &amp; Wali Kelas</h4><p class="text-[11px] text-slate-500">Tambah akun, ubah peran, atau reset kata sandi pengurus</p></div>';
+          html += '    <button type="button" data-action="open-pengurus-modal" class="spring-tap px-4 py-2.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-bold flex items-center gap-2"><i data-lucide="user-plus" class="w-4 h-4"></i> Tambah Pengurus</button>';
+          html += '  </div>';
+          html += '  <div class="overflow-x-auto"><table class="w-full text-left border-collapse">';
+          html += '    <thead><tr class="bg-slate-50 border-b border-slate-200 text-[11px] uppercase text-slate-500 font-bold"><th class="py-3 px-4">Nama &amp; Username</th><th class="py-3 px-3">Peran</th><th class="py-3 px-3">Status</th><th class="py-3 px-4 text-right">Aksi</th></tr></thead>';
+          html += '    <tbody class="divide-y divide-slate-100 text-xs">';
+          staffList.forEach(u => {
+            const isSelf = u.id === state.user.userId;
+            html += '<tr class="hover:bg-slate-50/80">';
+            html += '  <td class="py-3 px-4"><p class="font-bold text-slate-900">' + escapeHtml(u.nama) + (isSelf ? ' <span class="ml-1 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">Akun Anda</span>' : '') + '</p><p class="text-[11px] text-slate-400">@' + escapeHtml(u.username) + '</p></td>';
+            html += '  <td class="py-3 px-3"><span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 font-bold text-[11px]">' + escapeHtml(u.roleLabel) + '</span></td>';
+            html += '  <td class="py-3 px-3"><span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ' + (u.active ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-500') + '">' + (u.active ? 'Aktif' : 'Nonaktif') + '</span></td>';
+            html += '  <td class="py-3 px-4 text-right whitespace-nowrap space-x-1">';
+            html += '    <button type="button" data-action="open-pengurus-modal" data-id="' + escapeHtml(u.id) + '" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-[11px]">Edit / Reset Sandi</button>';
+            if (!isSelf) {
+              html += '    <button type="button" data-action="toggle-pengurus" data-id="' + escapeHtml(u.id) + '" class="px-2.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 font-bold text-[11px]">' + (u.active ? 'Nonaktifkan' : 'Aktifkan') + '</button>';
+              html += '    <button type="button" data-action="confirm-delete-pengurus" data-id="' + escapeHtml(u.id) + '" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-[11px]">Hapus</button>';
+            }
+            html += '  </td>';
+            html += '</tr>';
+          });
+          html += '    </tbody></table></div></div>';
+        } else if (tab === 'amalan') {
+          const totalBobotAktif = d.amalan.filter(a => a.active).reduce((s, a) => s + Number(a.bobot || 0), 0);
+          html += '<div class="reveal-card flex flex-wrap items-center justify-between gap-3 bg-white rounded-2xl border border-slate-200/90 p-4 shadow-sm">';
+          html += '  <div class="text-xs"><span class="text-slate-500 font-semibold">Total Bobot Amalan Aktif:</span> <span class="ml-1 px-2.5 py-1 rounded-full font-extrabold ' + (totalBobotAktif === 100 ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800') + '">' + totalBobotAktif + ' Poin</span></div>';
+          html += '  <button type="button" data-action="open-amalan-modal" class="spring-tap px-4 py-2.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-bold flex items-center gap-2"><i data-lucide="plus" class="w-4 h-4"></i> Tambah Amalan</button>';
+          html += '</div>';
+
+          html += '<div class="reveal-card grid grid-cols-1 md:grid-cols-2 gap-3">';
+          d.amalan.forEach(a => {
+            html += '<div class="bg-white rounded-2xl border ' + (a.active ? 'border-slate-200/90' : 'border-dashed border-slate-300 opacity-75') + ' p-4 shadow-sm flex items-start justify-between gap-3">';
+            html += '  <div class="min-w-0 space-y-1">';
+            html += '    <div class="flex flex-wrap items-center gap-1.5">';
+            html += '      <span class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 text-[10px] font-bold">' + escapeHtml(a.kategori) + '</span>';
+            html += '      <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[10px] font-bold">Bobot ' + a.bobot + '</span>';
+            html += '      <span class="px-2 py-0.5 rounded-md bg-sky-50 text-sky-700 text-[10px] font-bold">' + escapeHtml(a.tipe) + '</span>';
+            html += '    </div>';
+            html += '    <p class="text-sm font-extrabold text-slate-900">' + escapeHtml(a.nama) + '</p>';
+            if (a.tipe === 'number') {
+              html += '    <p class="text-[11px] text-slate-500">Target: ' + a.target + ' ' + escapeHtml(a.satuan) + '</p>';
+            } else if (a.tipe === 'pilihan') {
+              html += '    <p class="text-[11px] text-slate-500 truncate">' + (a.opsi || []).map(o => o.label + ' (' + o.persen + '%)').join(' • ') + '</p>';
+            }
+            html += '  </div>';
+            html += '  <div class="flex items-center gap-1 shrink-0">';
+            html += '    <button type="button" data-action="open-amalan-modal" data-id="' + escapeHtml(a.id) + '" title="Edit" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700"><i data-lucide="pencil" class="w-4 h-4"></i></button>';
+            html += '    <button type="button" data-action="toggle-amalan" data-id="' + escapeHtml(a.id) + '" title="' + (a.active ? 'Nonaktifkan' : 'Aktifkan') + '" class="p-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-700"><i data-lucide="' + (a.active ? 'eye-off' : 'eye') + '" class="w-4 h-4"></i></button>';
+            html += '    <button type="button" data-action="confirm-delete-amalan" data-id="' + escapeHtml(a.id) + '" title="Hapus Amalan" class="p-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700"><i data-lucide="trash-2" class="w-4 h-4"></i></button>';
+            html += '  </div>';
+            html += '</div>';
+          });
+          html += '</div>';
+        } else {
+          html += '<div class="reveal-card flex justify-end">';
+          html += '  <button type="button" data-action="open-tugas-modal" class="spring-tap px-4 py-2.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-bold flex items-center gap-2"><i data-lucide="plus" class="w-4 h-4"></i> Tambah Tugas Liburan</button>';
+          html += '</div>';
+          html += '<div class="reveal-card grid grid-cols-1 md:grid-cols-2 gap-3">';
+          d.tugas.forEach(t => {
+            html += '<div class="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-sm space-y-2">';
+            html += '  <div class="flex items-start justify-between gap-2">';
+            html += '    <div><h4 class="text-sm font-extrabold text-slate-900">' + escapeHtml(t.judul) + '</h4><p class="text-[11px] font-semibold text-emerald-700 mt-0.5">' + (t.kelas === 'all' ? 'Semua Kelas' : 'Khusus Kelas ' + escapeHtml(t.kelas)) + ' • Tenggat ' + escapeHtml(formatDateID(t.deadline)) + '</p></div>';
+            html += '    <div class="flex items-center gap-1 shrink-0">';
+            html += '      <button type="button" data-action="open-tugas-modal" data-id="' + escapeHtml(t.id) + '" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700"><i data-lucide="pencil" class="w-4 h-4"></i></button>';
+            html += '      <button type="button" data-action="confirm-delete-tugas" data-id="' + escapeHtml(t.id) + '" class="p-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700"><i data-lucide="trash-2" class="w-4 h-4"></i></button>';
+            html += '    </div>';
+            html += '  </div>';
+            html += '  <p class="text-xs text-slate-600">' + escapeHtml(t.deskripsi) + '</p>';
+            html += '</div>';
+          });
+          html += '</div>';
+        }
+
+        const main = document.getElementById('main-content');
+        main.innerHTML = html;
+        lucide.createIcons({ nodes: [main] });
+        observeRevealCards();
+
+        const searchEl = document.getElementById('admin-santri-search');
+        if (searchEl) searchEl.addEventListener('input', e => { state.adminSantriFilter.search = e.target.value; renderAdminContent(); });
+      }
+
+      /* ---------------------------------------------------------------------
+       * H. MODUL JEJAK AUDIT KEAMANAN (ADMIN & DIREKTUR)
+       * --------------------------------------------------------------------- */
+      async function loadAndRenderAuditLog() {
+        const main = document.getElementById('main-content');
+        main.innerHTML = renderSkeleton(2);
+        try {
+          const data = await apiCall('getAuditLog', {});
+          state.auditLogs = data.logs || [];
+          let html = '<div class="reveal-card bg-white rounded-3xl border border-slate-200/90 shadow-sm overflow-hidden">';
+          html += '  <div class="p-4 border-b border-slate-100 flex items-center justify-between">';
+          html += '    <h4 class="text-sm font-extrabold text-slate-900">100 Aktivitas Terakhir</h4>';
+          html += '    <span class="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">Tercatat Server-Side</span>';
+          html += '  </div>';
+          html += '  <div class="overflow-x-auto"><table class="w-full text-left border-collapse">';
+          html += '    <thead><tr class="bg-slate-50 border-b border-slate-200 text-[11px] uppercase text-slate-500 font-bold"><th class="py-3 px-4">Waktu (WIB)</th><th class="py-3 px-3">Pelaku</th><th class="py-3 px-3">Aksi</th><th class="py-3 px-3">Status</th><th class="py-3 px-4">Detail</th></tr></thead>';
+          html += '    <tbody class="divide-y divide-slate-100 text-xs">';
+          if (state.auditLogs.length === 0) {
+            html += '<tr><td colspan="5" class="py-8 text-center text-slate-400">Belum ada log audit.</td></tr>';
+          }
+          state.auditLogs.forEach(l => {
+            const badge = l.status === 'OK' ? 'bg-emerald-100 text-emerald-800' : l.status === 'WARN' ? 'bg-amber-100 text-amber-800' : 'bg-rose-100 text-rose-800';
+            html += '<tr class="hover:bg-slate-50/70">';
+            html += '  <td class="py-2.5 px-4 whitespace-nowrap font-mono text-[11px] text-slate-500">' + escapeHtml(l.timestamp) + '</td>';
+            html += '  <td class="py-2.5 px-3"><span class="font-bold text-slate-800">' + escapeHtml(l.actorId) + '</span> <span class="text-[10px] text-slate-400">(' + escapeHtml(l.actorRole) + ')</span></td>';
+            html += '  <td class="py-2.5 px-3 font-bold text-slate-700">' + escapeHtml(l.action) + '</td>';
+            html += '  <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ' + badge + '">' + escapeHtml(l.status) + '</span></td>';
+            html += '  <td class="py-2.5 px-4 text-slate-600">' + escapeHtml(l.detail) + '</td>';
+            html += '</tr>';
+          });
+          html += '    </tbody></table></div></div>';
+          main.innerHTML = html;
+          lucide.createIcons({ nodes: [main] });
+          observeRevealCards();
+        } catch (err) {
+          main.innerHTML = '<div class="rounded-2xl bg-rose-50 border border-rose-200 p-5 text-sm text-rose-700 font-semibold">' + escapeHtml(err.message) + '</div>';
+        }
+      }
+
+      /* ---------------------------------------------------------------------
+       * I. KOMPONEN MODAL (CRUD, DETAIL HARIAN, PRATINJAU FOTO, KONFIRMASI)
+       * --------------------------------------------------------------------- */
+      function buildKpiCard(label, value, sub, icon, tone) {
+        const toneMap = {
+          emerald: 'bg-emerald-50 text-emerald-700',
+          amber: 'bg-amber-50 text-amber-700',
+          sky: 'bg-sky-50 text-sky-700',
+          rose: 'bg-rose-50 text-rose-700',
+          purple: 'bg-purple-50 text-purple-700',
+          slate: 'bg-slate-100 text-slate-700'
+        };
+        return '<div class="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-sm flex items-start justify-between gap-2">' +
+          '<div class="min-w-0">' +
+            '<p class="text-[11px] font-bold text-slate-500 truncate">' + escapeHtml(label) + '</p>' +
+            '<p class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1 truncate">' + escapeHtml(value) + '</p>' +
+            '<p class="text-[11px] font-semibold text-slate-400 mt-0.5 truncate">' + escapeHtml(sub) + '</p>' +
+          '</div>' +
+          '<span class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ' + (toneMap[tone] || toneMap.slate) + '">' +
+            '<i data-lucide="' + icon + '" class="w-4 h-4"></i>' +
+          '</span>' +
+        '</div>';
+      }
+
+      function openModal(title, bodyHtml) {
+        document.getElementById('modal-title').textContent = title;
+        const body = document.getElementById('modal-body');
+        body.innerHTML = bodyHtml;
+        document.getElementById('modal-backdrop').classList.remove('hidden');
+        lucide.createIcons({ nodes: [body] });
+      }
+
+      function closeModal() {
+        document.getElementById('modal-backdrop').classList.add('hidden');
+        document.getElementById('modal-body').innerHTML = '';
+      }
+
+      function openChangePasswordModal() {
+        const isSantri = state.user && state.user.role === 'santri';
+        const label = isSantri ? 'PIN' : 'Kata Sandi';
+        const minLen = isSantri ? 6 : 8;
+
+        const html = '<form id="form-change-password" class="space-y-3.5" autocomplete="off">' +
+          '<div class="rounded-2xl bg-emerald-50 border border-emerald-200 p-3 text-xs text-emerald-900">' +
+            '<p class="font-bold">Akun: ' + escapeHtml(state.user.nama) + ' (' + escapeHtml(state.user.username) + ')</p>' +
+            '<p class="text-[11px] text-emerald-700 mt-0.5">Gunakan ' + label + ' baru minimal <b>' + minLen + ' karakter</b> yang tidak mudah ditebak.</p>' +
+          '</div>' +
+          '<div>' +
+            '<label class="block text-xs font-bold text-slate-700 mb-1">' + label + ' Lama</label>' +
+            '<div class="relative">' +
+              '<input id="cp-old" name="oldPassword" type="password" required placeholder="Masukkan ' + label + ' saat ini" class="w-full pl-3.5 pr-10 py-2.5 text-sm rounded-xl border border-slate-200 outline-none focus:border-emerald-600" />' +
+              '<button type="button" data-action="toggle-field-vis" data-target="cp-old" class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-emerald-700"><i data-lucide="eye" class="w-4 h-4"></i></button>' +
+            '</div>' +
+          '</div>' +
+          '<div>' +
+            '<label class="block text-xs font-bold text-slate-700 mb-1">' + label + ' Baru</label>' +
+            '<div class="relative">' +
+              '<input id="cp-new" name="newPassword" type="password" required minlength="' + minLen + '" maxlength="64" placeholder="Minimal ' + minLen + ' karakter" class="w-full pl-3.5 pr-10 py-2.5 text-sm rounded-xl border border-slate-200 outline-none focus:border-emerald-600" />' +
+              '<button type="button" data-action="toggle-field-vis" data-target="cp-new" class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-emerald-700"><i data-lucide="eye" class="w-4 h-4"></i></button>' +
+            '</div>' +
+          '</div>' +
+          '<div>' +
+            '<label class="block text-xs font-bold text-slate-700 mb-1">Konfirmasi ' + label + ' Baru</label>' +
+            '<div class="relative">' +
+              '<input id="cp-confirm" name="confirmPassword" type="password" required minlength="' + minLen + '" maxlength="64" placeholder="Ulangi ' + label + ' baru" class="w-full pl-3.5 pr-10 py-2.5 text-sm rounded-xl border border-slate-200 outline-none focus:border-emerald-600" />' +
+              '<button type="button" data-action="toggle-field-vis" data-target="cp-confirm" class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-emerald-700"><i data-lucide="eye" class="w-4 h-4"></i></button>' +
+            '</div>' +
+          '</div>' +
+          '<div id="cp-error" class="hidden rounded-xl bg-rose-50 border border-rose-200 text-rose-700 px-3 py-2 text-xs font-semibold"></div>' +
+          '<div class="flex justify-end gap-2 pt-3 border-t border-slate-100">' +
+            '<button type="button" data-action="close-modal" class="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Batal</button>' +
+            '<button type="submit" id="cp-submit-btn" class="px-5 py-2.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-bold">Simpan ' + label + ' Baru</button>' +
+          '</div>' +
+        '</form>';
+        openModal('Ganti ' + label, html);
+
+        document.getElementById('form-change-password').addEventListener('submit', async e => {
+          e.preventDefault();
+          const errEl = document.getElementById('cp-error');
+          const submitBtn = document.getElementById('cp-submit-btn');
+          errEl.classList.add('hidden');
+
+          const fd = new FormData(e.target);
+          const oldPassword = String(fd.get('oldPassword') || '');
+          const newPassword = String(fd.get('newPassword') || '');
+          const confirmPassword = String(fd.get('confirmPassword') || '');
+
+          if (newPassword !== confirmPassword) {
+            errEl.textContent = 'Konfirmasi ' + label + ' baru tidak cocok.';
+            errEl.classList.remove('hidden');
+            return;
+          }
+          if (newPassword === oldPassword) {
+            errEl.textContent = label + ' baru harus berbeda dari yang lama.';
+            errEl.classList.remove('hidden');
+            return;
+          }
+
+          submitBtn.disabled = true;
+          submitBtn.textContent = 'Menyimpan...';
+          try {
+            const res = await apiCall('changePassword', { oldPassword: oldPassword, newPassword: newPassword });
+            closeModal();
+            showToast(res.message || (label + ' berhasil diperbarui.'));
+          } catch (err) {
+            errEl.textContent = err.message || 'Gagal mengganti ' + label + '.';
+            errEl.classList.remove('hidden');
+          } finally {
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Simpan ' + label + ' Baru';
+          }
+        });
+      }
+
+      function openPengurusModal(editId) {
+        const u = editId ? (state.adminData.pengurus || []).find(x => x.id === editId) : null;
+        const isSelf = u && u.id === state.user.userId;
+        const currRole = u ? u.role : 'walikelas';
+        const html = '<form id="form-pengurus" class="space-y-3.5" autocomplete="off">' +
+          '<input type="hidden" name="id" value="' + escapeHtml(u ? u.id : '') + '" />' +
+          '<div><label class="block text-xs font-bold text-slate-700 mb-1">Nama Lengkap Pengurus</label>' +
+          '<input name="nama" required value="' + escapeHtml(u ? u.nama : '') + '" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 outline-none focus:border-emerald-600" /></div>' +
+          '<div class="grid grid-cols-2 gap-3">' +
+            '<div><label class="block text-xs font-bold text-slate-700 mb-1">Username Login</label>' +
+            '<input name="username" required pattern="[a-zA-Z0-9._-]{3,30}" value="' + escapeHtml(u ? u.username : '') + '" placeholder="misal: wali1" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 outline-none focus:border-emerald-600" /></div>' +
+            '<div><label class="block text-xs font-bold text-slate-700 mb-1">Peran</label>' +
+            '<select id="pengurus-role-select" name="role"' + (isSelf ? ' disabled' : '') + ' class="w-full px-3 py-2.5 text-sm rounded-xl border border-slate-200 outline-none focus:border-emerald-600">' +
+              [{ v: 'admin', l: 'Admin' }, { v: 'direktur', l: 'Direktur' }, { v: 'kesantrian', l: 'Ketua Kesantrian' }, { v: 'walikelas', l: 'Wali Kelas' }].map(r => '<option value="' + r.v + '"' + (currRole === r.v ? ' selected' : '') + '>' + r.l + '</option>').join('') +
+            '</select>' + (isSelf ? '<input type="hidden" name="role" value="admin" />' : '') + '</div>' +
+          '</div>' +
+          '<div id="pengurus-kelas-wrap" class="' + (currRole === 'walikelas' ? '' : 'hidden') + '">' +
+            '<label class="block text-xs font-bold text-slate-700 mb-1">Kelas Binaan (Khusus Wali Kelas)</label>' +
+            '<select name="kelas" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 outline-none focus:border-emerald-600">' +
+              ['1', '2', '3'].map(k => '<option value="' + k + '"' + (u && String(u.kelas) === k ? ' selected' : '') + '>Kelas ' + k + '</option>').join('') +
+            '</select>' +
+          '</div>' +
+          '<div><label class="block text-xs font-bold text-slate-700 mb-1">' + (u ? 'Reset Kata Sandi Baru (Opsional, minimal 8 karakter)' : 'Kata Sandi Awal (Kosongkan agar dibuat otomatis 12 karakter acak)') + '</label>' +
+          '<input name="password" minlength="8" maxlength="64" placeholder="' + (u ? 'Biarkan kosong jika tidak diubah' : 'Otomatis 12 karakter acak kuat') + '" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 outline-none focus:border-emerald-600" /></div>' +
+          '<div class="flex justify-end gap-2 pt-3 border-t border-slate-100">' +
+            '<button type="button" data-action="close-modal" class="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Batal</button>' +
+            '<button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-800 text-white text-xs font-bold">Simpan Pengurus</button>' +
+          '</div>' +
+        '</form>';
+        openModal(u ? 'Edit / Reset Sandi Pengurus' : 'Tambah Pengurus Baru', html);
+
+        const roleSel = document.getElementById('pengurus-role-select');
+        if (roleSel) {
+          roleSel.addEventListener('change', () => {
+            document.getElementById('pengurus-kelas-wrap').classList.toggle('hidden', roleSel.value !== 'walikelas');
+          });
+        }
+
+        document.getElementById('form-pengurus').addEventListener('submit', async e => {
+          e.preventDefault();
+          const fd = new FormData(e.target);
+          try {
+            const res = await apiCall('adminSavePengurus', {
+              id: fd.get('id'), nama: fd.get('nama'), username: fd.get('username'),
+              role: fd.get('role'), kelas: fd.get('kelas'), password: fd.get('password')
+            });
+            closeModal();
+            showToast('Data pengurus berhasil disimpan.');
+            await loadAndRenderAdmin(true);
+            if (res.generatedPassword) {
+              openModal('Kata Sandi Pengurus Baru',
+                '<div class="text-center space-y-3">' +
+                  '<p class="text-xs text-slate-600">Catat dan serahkan kata sandi ini secara privat kepada pengurus terkait (hanya tampil satu kali):</p>' +
+                  '<div class="rounded-2xl bg-emerald-50 border border-emerald-200 p-4">' +
+                    '<p class="text-xs text-emerald-700 font-bold">Username: ' + escapeHtml(fd.get('username')) + '</p>' +
+                    '<p class="text-2xl font-mono font-extrabold tracking-wider text-emerald-950 mt-1 break-all">' + escapeHtml(res.generatedPassword) + '</p>' +
+                  '</div>' +
+                  '<button type="button" data-action="copy-text" data-text="' + escapeHtml(res.generatedPassword) + '" class="px-4 py-2.5 rounded-xl bg-emerald-800 text-white text-xs font-bold">Salin Kata Sandi</button>' +
+                '</div>'
+              );
+            }
+          } catch (err) { showToast(err.message, 'error'); }
+        });
+      }
+
+      function openSantriModal(editId) {
+        const s = editId ? state.adminData.santri.find(x => x.id === editId) : null;
+        const html = '<form id="form-santri" class="space-y-3.5">' +
+          '<input type="hidden" name="id" value="' + escapeHtml(s ? s.id : '') + '" />' +
+          '<div><label class="block text-xs font-bold text-slate-700 mb-1">Nama Lengkap Santri</label>' +
+          '<input name="nama" required value="' + escapeHtml(s ? s.nama : '') + '" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 outline-none focus:border-emerald-600" /></div>' +
+          '<div class="grid grid-cols-2 gap-3">' +
+            '<div><label class="block text-xs font-bold text-slate-700 mb-1">NIS (Username Login)</label>' +
+            '<input name="nis" required value="' + escapeHtml(s ? s.nis : '') + '" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 outline-none focus:border-emerald-600" /></div>' +
+            '<div><label class="block text-xs font-bold text-slate-700 mb-1">Kelas</label>' +
+            '<select name="kelas" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 outline-none focus:border-emerald-600">' +
+              ['1', '2', '3'].map(k => '<option value="' + k + '"' + (s && String(s.kelas) === k ? ' selected' : '') + '>Kelas ' + k + '</option>').join('') +
+            '</select></div>' +
+          '</div>' +
+          '<div><label class="block text-xs font-bold text-slate-700 mb-1">Kota / Kabupaten Asal</label>' +
+          '<input name="asal" value="' + escapeHtml(s ? s.asal : '') + '" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 outline-none focus:border-emerald-600" /></div>' +
+          '<div><label class="block text-xs font-bold text-slate-700 mb-1">' + (s ? 'Reset PIN Baru (Kosongkan jika tidak diubah)' : 'PIN Login (Kosongkan agar dibuat otomatis 6 karakter acak)') + '</label>' +
+          '<input name="pin" placeholder="' + (s ? 'Biarkan kosong jika tetap' : 'Otomatis 6 karakter acak') + '" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 outline-none focus:border-emerald-600" /></div>' +
+          '<div class="flex justify-end gap-2 pt-3 border-t border-slate-100">' +
+            '<button type="button" data-action="close-modal" class="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Batal</button>' +
+            '<button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-800 text-white text-xs font-bold">Simpan Data</button>' +
+          '</div>' +
+        '</form>';
+        openModal(s ? 'Edit Data Santri' : 'Tambah Santri Baru', html);
+
+        document.getElementById('form-santri').addEventListener('submit', async e => {
+          e.preventDefault();
+          const fd = new FormData(e.target);
+          try {
+            const res = await apiCall('adminSaveSantri', {
+              id: fd.get('id'), nama: fd.get('nama'), nis: fd.get('nis'), kelas: fd.get('kelas'), asal: fd.get('asal'), pin: fd.get('pin')
+            });
+            closeModal();
+            showToast('Data santri berhasil disimpan.');
+            await loadAndRenderAdmin(true);
+            if (res.generatedPin) {
+              openModal('PIN Login Santri Baru',
+                '<div class="text-center space-y-3">' +
+                  '<p class="text-xs text-slate-600">Catat dan serahkan PIN acak ini secara privat kepada santri / orang tua (tidak ditampilkan ulang setelah ditutup):</p>' +
+                  '<div class="rounded-2xl bg-emerald-50 border border-emerald-200 p-4">' +
+                    '<p class="text-xs text-emerald-700 font-bold">NIS: ' + escapeHtml(fd.get('nis')) + '</p>' +
+                    '<p id="new-pin-code" class="text-3xl font-mono font-extrabold tracking-widest text-emerald-950 mt-1">' + escapeHtml(res.generatedPin) + '</p>' +
+                  '</div>' +
+                  '<button type="button" data-action="copy-pin" data-pin="' + escapeHtml(res.generatedPin) + '" class="px-4 py-2.5 rounded-xl bg-emerald-800 text-white text-xs font-bold">Salin PIN</button>' +
+                '</div>'
+              );
+            }
+          } catch (err) { showToast(err.message, 'error'); }
+        });
+      }
+
+      function openAmalanModal(editId) {
+        const a = editId ? state.adminData.amalan.find(x => x.id === editId) : null;
+        const tipe = a ? a.tipe : 'checkbox';
+        const opsi = (a && a.opsi && a.opsi.length) ? a.opsi : DEFAULT_SHOLAT_OPSI;
+
+        const html = '<form id="form-amalan" class="space-y-3.5">' +
+          '<input type="hidden" name="id" value="' + escapeHtml(a ? a.id : '') + '" />' +
+          '<div><label class="block text-xs font-bold text-slate-700 mb-1">Nama Amalan</label>' +
+          '<input name="nama" required value="' + escapeHtml(a ? a.nama : '') + '" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 outline-none focus:border-emerald-600" /></div>' +
+          '<div class="grid grid-cols-3 gap-2.5">' +
+            '<div><label class="block text-xs font-bold text-slate-700 mb-1">Kategori</label>' +
+            '<select name="kategori" class="w-full px-2.5 py-2.5 text-xs font-bold rounded-xl border border-slate-200">' +
+              ['Wajib', 'Tahfidz', 'Sunnah', 'Adab'].map(k => '<option value="' + k + '"' + (a && a.kategori === k ? ' selected' : '') + '>' + k + '</option>').join('') +
+            '</select></div>' +
+            '<div><label class="block text-xs font-bold text-slate-700 mb-1">Tipe Input</label>' +
+            '<select id="amalan-tipe-select" name="tipe" class="w-full px-2.5 py-2.5 text-xs font-bold rounded-xl border border-slate-200">' +
+              '<option value="checkbox"' + (tipe === 'checkbox' ? ' selected' : '') + '>Ceklis</option>' +
+              '<option value="number"' + (tipe === 'number' ? ' selected' : '') + '>Angka/Target</option>' +
+              '<option value="pilihan"' + (tipe === 'pilihan' ? ' selected' : '') + '>Pilihan Ganda</option>' +
+            '</select></div>' +
+            '<div><label class="block text-xs font-bold text-slate-700 mb-1">Bobot (1-100)</label>' +
+            '<input type="number" name="bobot" min="1" max="100" required value="' + (a ? a.bobot : 10) + '" class="w-full px-3 py-2.5 text-xs font-bold rounded-xl border border-slate-200" /></div>' +
+          '</div>' +
+          '<div id="amalan-number-fields" class="' + (tipe === 'number' ? '' : 'hidden ') + 'grid grid-cols-2 gap-3">' +
+            '<div><label class="block text-xs font-bold text-slate-700 mb-1">Target Harian</label><input type="number" name="target" min="1" value="' + (a ? a.target : 4) + '" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200" /></div>' +
+            '<div><label class="block text-xs font-bold text-slate-700 mb-1">Satuan</label><input name="satuan" value="' + escapeHtml(a ? a.satuan : 'halaman') + '" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200" /></div>' +
+          '</div>' +
+          '<div id="amalan-pilihan-fields" class="' + (tipe === 'pilihan' ? '' : 'hidden ') + 'space-y-2 bg-slate-50 p-3 rounded-2xl border border-slate-200">' +
+            '<p class="text-[11px] font-bold text-slate-600">Daftar Pilihan &amp; Persentase Skor (%)</p>' +
+            opsi.slice(0, 4).map((o, i) =>
+              '<div class="grid grid-cols-3 gap-2">' +
+                '<input name="opsi_label_' + i + '" value="' + escapeHtml(o.label) + '" class="col-span-2 px-2.5 py-1.5 text-xs rounded-lg border border-slate-200 bg-white" />' +
+                '<input type="number" min="0" max="100" name="opsi_persen_' + i + '" value="' + Number(o.persen || 0) + '" class="px-2.5 py-1.5 text-xs rounded-lg border border-slate-200 bg-white" />' +
+              '</div>'
+            ).join('') +
+          '</div>' +
+          '<div class="flex justify-end gap-2 pt-3 border-t border-slate-100">' +
+            '<button type="button" data-action="close-modal" class="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Batal</button>' +
+            '<button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-800 text-white text-xs font-bold">Simpan Amalan</button>' +
+          '</div>' +
+        '</form>';
+        openModal(a ? 'Edit Jenis Amalan' : 'Tambah Jenis Amalan', html);
+
+        const sel = document.getElementById('amalan-tipe-select');
+        sel.addEventListener('change', () => {
+          document.getElementById('amalan-number-fields').classList.toggle('hidden', sel.value !== 'number');
+          document.getElementById('amalan-pilihan-fields').classList.toggle('hidden', sel.value !== 'pilihan');
+        });
+
+        document.getElementById('form-amalan').addEventListener('submit', async e => {
+          e.preventDefault();
+          const fd = new FormData(e.target);
+          const selectedTipe = fd.get('tipe');
+          const opsiPayload = [];
+          if (selectedTipe === 'pilihan') {
+            for (let i = 0; i < 4; i++) {
+              const lbl = String(fd.get('opsi_label_' + i) || '').trim();
+              if (lbl) opsiPayload.push({ label: lbl, persen: Number(fd.get('opsi_persen_' + i) || 0) });
+            }
+          }
+          try {
+            await apiCall('adminSaveAmalan', {
+              id: fd.get('id'), nama: fd.get('nama'), kategori: fd.get('kategori'), tipe: selectedTipe,
+              bobot: Number(fd.get('bobot')), target: Number(fd.get('target') || 1), satuan: fd.get('satuan'), opsi: opsiPayload
+            });
+            closeModal();
+            showToast('Jenis amalan berhasil disimpan.');
+            await loadAndRenderAdmin(true);
+          } catch (err) { showToast(err.message, 'error'); }
+        });
+      }
+
+      function openTugasModal(editId) {
+        const t = editId ? state.adminData.tugas.find(x => x.id === editId) : null;
+        const html = '<form id="form-tugas" class="space-y-3.5">' +
+          '<input type="hidden" name="id" value="' + escapeHtml(t ? t.id : '') + '" />' +
+          '<div><label class="block text-xs font-bold text-slate-700 mb-1">Judul Tugas</label><input name="judul" required value="' + escapeHtml(t ? t.judul : '') + '" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 outline-none focus:border-emerald-600" /></div>' +
+          '<div><label class="block text-xs font-bold text-slate-700 mb-1">Deskripsi &amp; Petunjuk</label><textarea name="deskripsi" rows="3" required class="w-full px-3.5 py-2.5 text-xs rounded-xl border border-slate-200 outline-none focus:border-emerald-600">' + escapeHtml(t ? t.deskripsi : '') + '</textarea></div>' +
+          '<div class="grid grid-cols-2 gap-3">' +
+            '<div><label class="block text-xs font-bold text-slate-700 mb-1">Target Kelas</label><select name="kelas" class="w-full px-3 py-2.5 text-xs font-bold rounded-xl border border-slate-200">' +
+              [{ v: 'all', l: 'Semua Kelas' }, { v: '1', l: 'Kelas 1' }, { v: '2', l: 'Kelas 2' }, { v: '3', l: 'Kelas 3' }].map(k => '<option value="' + k.v + '"' + (t && String(t.kelas) === k.v ? ' selected' : '') + '>' + k.l + '</option>').join('') +
+            '</select></div>' +
+            '<div><label class="block text-xs font-bold text-slate-700 mb-1">Tenggat Waktu</label><input type="date" name="deadline" required value="' + escapeHtml(t ? t.deadline : '2027-01-05') + '" class="w-full px-3 py-2.5 text-xs font-bold rounded-xl border border-slate-200" /></div>' +
+          '</div>' +
+          '<div class="flex justify-end gap-2 pt-3 border-t border-slate-100">' +
+            '<button type="button" data-action="close-modal" class="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Batal</button>' +
+            '<button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-800 text-white text-xs font-bold">Simpan Tugas</button>' +
+          '</div>' +
+        '</form>';
+        openModal(t ? 'Edit Tugas Liburan' : 'Tambah Tugas Liburan', html);
+
+        document.getElementById('form-tugas').addEventListener('submit', async e => {
+          e.preventDefault();
+          const fd = new FormData(e.target);
+          try {
+            await apiCall('adminSaveTugas', {
+              id: fd.get('id'), judul: fd.get('judul'), deskripsi: fd.get('deskripsi'), kelas: fd.get('kelas'), deadline: fd.get('deadline')
+            });
+            closeModal();
+            showToast('Tugas liburan berhasil disimpan.');
+            await loadAndRenderAdmin(true);
+          } catch (err) { showToast(err.message, 'error'); }
+        });
+      }
+
+      /* ---------------------------------------------------------------------
+       * J. EVENT DELEGATION TUNGGAL (ANTI-XSS INLINE ONCLICK)
+       * --------------------------------------------------------------------- */
+      document.addEventListener('click', async e => {
+        const btn = e.target.closest('[data-action]');
+        if (!btn) return;
+        const action = btn.getAttribute('data-action');
+
+        try {
+          if (action === 'logout') {
+            await performLogout();
+          } else if (action === 'nav') {
+            await switchView(btn.getAttribute('data-view'));
+          } else if (action === 'refresh-view') {
+            await switchView(state.currentView, true);
+            showToast('Data diperbarui dari server.');
+          } else if (action === 'close-modal') {
+            closeModal();
+          } else if (action === 'open-change-password') {
+            openChangePasswordModal();
+          } else if (action === 'toggle-field-vis') {
+            const targetInp = document.getElementById(btn.getAttribute('data-target'));
+            if (targetInp) {
+              const isPass = targetInp.type === 'password';
+              targetInp.type = isPass ? 'text' : 'password';
+              btn.innerHTML = '<i data-lucide="' + (isPass ? 'eye-off' : 'eye') + '" class="w-4 h-4"></i>';
+              lucide.createIcons({ nodes: [btn] });
+            }
+          } else if (action === 'print-report') {
+            window.print();
+          } else if (action === 'copy-pin') {
+            const pin = btn.getAttribute('data-pin');
+            if (navigator.clipboard) await navigator.clipboard.writeText(pin);
+            showToast('PIN berhasil disalin ke clipboard.');
+          } else if (action === 'copy-text') {
+            const txt = btn.getAttribute('data-text');
+            if (navigator.clipboard) await navigator.clipboard.writeText(txt);
+            showToast('Kata sandi berhasil disalin ke clipboard.');
+          }
+
+          // Aksi Pengisian Santri
+          else if (action === 'set-pilihan') {
+            const id = btn.getAttribute('data-amalan-id');
+            const label = btn.getAttribute('data-label');
+            state.draftValues[id] = (state.draftValues[id] === label) ? '' : label;
+            saveDraftToLocal();
+            renderSantriYaumi();
+          } else if (action === 'toggle-check') {
+            const id = btn.getAttribute('data-amalan-id');
+            state.draftValues[id] = !state.draftValues[id];
+            saveDraftToLocal();
+            renderSantriYaumi();
+          } else if (action === 'step-number') {
+            const id = btn.getAttribute('data-amalan-id');
+            const delta = Number(btn.getAttribute('data-delta') || 0);
+            const curr = Number(state.draftValues[id] || 0);
+            state.draftValues[id] = Math.max(0, Math.min(1000, curr + delta));
+            saveDraftToLocal();
+            renderSantriYaumi();
+          } else if (action === 'submit-yaumi') {
+            btn.disabled = true;
+            btn.innerHTML = '<span>Menyimpan ke server...</span>';
+            const res = await apiCall('submitYaumi', { values: state.draftValues });
+            try { localStorage.removeItem(DRAFT_KEY_PREFIX + state.user.userId + '_' + state.santriHome.today); } catch (ex) {}
+            showToast('Alhamdulillah! Laporan tersimpan. Skor hari ini: ' + res.score);
+            await loadAndRenderSantriView('yaumi', true);
+          } else if (action === 'save-tugas') {
+            const tid = btn.getAttribute('data-tugas-id');
+            const status = document.getElementById('tugas-status-' + tid).value;
+            const catatan = document.getElementById('tugas-catatan-' + tid).value;
+            const imageBase64 = state.pendingTugasFiles[tid] || '';
+            btn.disabled = true;
+            btn.textContent = 'Mengirim...';
+            await apiCall('submitTugas', { tugasId: tid, status: status, catatan: catatan, imageBase64: imageBase64 });
+            delete state.pendingTugasFiles[tid];
+            showToast('Progres tugas liburan berhasil disimpan.');
+            await loadAndRenderSantriView('tugas', true);
+          } else if (action === 'preview-bukti') {
+            const fid = btn.getAttribute('data-file-id');
+            openModal('Pratinjau Bukti Foto', '<div class="py-10 text-center text-xs text-slate-500">Memuat foto aman dari Google Drive...</div>');
+            const res = await apiCall('getBuktiImage', { fileId: fid });
+            openModal('Pratinjau Bukti Foto', '<div class="space-y-2"><img src="' + res.dataUrl + '" alt="Bukti Tugas" class="w-full rounded-2xl border border-slate-200 max-h-[60vh] object-contain bg-slate-50" /><p class="text-[11px] text-slate-500 text-center">' + escapeHtml(res.fileName) + '</p></div>');
+          }
+
+          // Filter Monitoring
+          else if (action === 'harian-kelas') {
+            state.harianFilter.kelas = btn.getAttribute('data-kelas');
+            await loadAndRenderHarian();
+          } else if (action === 'bulanan-kelas') {
+            state.bulananFilter.kelas = btn.getAttribute('data-kelas');
+            await loadAndRenderBulanan();
+          } else if (action === 'view-harian-detail') {
+            const sid = btn.getAttribute('data-santri-id');
+            const row = (state.harianData.rows || []).find(r => r.santri.id === sid);
+            if (!row || !row.log) return;
+            const amalan = state.harianData.amalan || [];
+            let detailHtml = '<div class="space-y-3">';
+            detailHtml += '<div class="flex items-center justify-between bg-emerald-50 border border-emerald-200 rounded-2xl p-3.5 text-xs"><div><p class="font-extrabold text-emerald-950">' + escapeHtml(row.santri.nama) + '</p><p class="text-emerald-700">Kelas ' + escapeHtml(row.santri.kelas) + ' • Diperbarui ' + escapeHtml(row.log.updatedAt) + '</p></div><span class="text-2xl font-extrabold text-emerald-800">' + row.log.score + '</span></div>';
+            detailHtml += '<div class="divide-y divide-slate-100 text-xs">';
+            amalan.forEach(a => {
+              const v = row.log.values ? row.log.values[a.id] : null;
+              let disp = '—';
+              if (a.tipe === 'pilihan') disp = v || 'Belum diisi';
+              else if (a.tipe === 'checkbox') disp = v === true ? 'Dikerjakan' : 'Belum';
+              else disp = Number(v || 0) + ' / ' + a.target + ' ' + a.satuan;
+              detailHtml += '<div class="py-2.5 flex items-center justify-between gap-2"><span class="font-semibold text-slate-700">' + escapeHtml(a.nama) + '</span><span class="font-bold text-slate-900">' + escapeHtml(disp) + '</span></div>';
+            });
+            detailHtml += '</div></div>';
+            openModal('Detail Amal Yaumi (' + formatDateID(state.harianData.date) + ')', detailHtml);
+          }
+
+          // Aksi Panel Admin
+          else if (action === 'admin-tab') {
+            state.adminTab = btn.getAttribute('data-tab');
+            renderAdminContent();
+          } else if (action === 'admin-santri-kelas') {
+            state.adminSantriFilter.kelas = btn.getAttribute('data-kelas');
+            renderAdminContent();
+          } else if (action === 'open-santri-modal') {
+            openSantriModal(btn.getAttribute('data-id'));
+          } else if (action === 'toggle-santri') {
+            await apiCall('adminToggleSantri', { id: btn.getAttribute('data-id') });
+            showToast('Status aktif santri diperbarui.');
+            await loadAndRenderAdmin(true);
+          } else if (action === 'confirm-delete-santri') {
+            const s = state.adminData.santri.find(x => x.id === btn.getAttribute('data-id'));
+            if (!s) return;
+            openModal('Hapus Data Santri',
+              '<div class="space-y-4 text-xs"><p class="text-slate-600">Apakah Anda yakin ingin menghapus <b>' + escapeHtml(s.nama) + '</b> (NIS: ' + escapeHtml(s.nis) + ') dari daftar master?</p>' +
+              '<div class="flex justify-end gap-2"><button type="button" data-action="close-modal" class="px-4 py-2 rounded-xl bg-slate-100 font-bold">Batal</button>' +
+              '<button type="button" data-action="exec-delete-santri" data-id="' + escapeHtml(s.id) + '" class="px-4 py-2 rounded-xl bg-rose-600 text-white font-bold">Hapus Permanen</button></div></div>'
+            );
+          } else if (action === 'exec-delete-santri') {
+            await apiCall('adminDeleteSantri', { id: btn.getAttribute('data-id') });
+            closeModal();
+            showToast('Data santri dihapus.');
+            await loadAndRenderAdmin(true);
+          } else if (action === 'open-pengurus-modal') {
+            openPengurusModal(btn.getAttribute('data-id'));
+          } else if (action === 'toggle-pengurus') {
+            await apiCall('adminTogglePengurus', { id: btn.getAttribute('data-id') });
+            showToast('Status aktif pengurus diperbarui.');
+            await loadAndRenderAdmin(true);
+          } else if (action === 'confirm-delete-pengurus') {
+            const u = (state.adminData.pengurus || []).find(x => x.id === btn.getAttribute('data-id'));
+            if (!u) return;
+            openModal('Hapus Akun Pengurus',
+              '<div class="space-y-4 text-xs"><p class="text-slate-600">Apakah Anda yakin ingin menghapus akun <b>' + escapeHtml(u.nama) + '</b> (@' + escapeHtml(u.username) + ')?</p>' +
+              '<div class="flex justify-end gap-2"><button type="button" data-action="close-modal" class="px-4 py-2 rounded-xl bg-slate-100 font-bold">Batal</button>' +
+              '<button type="button" data-action="exec-delete-pengurus" data-id="' + escapeHtml(u.id) + '" class="px-4 py-2 rounded-xl bg-rose-600 text-white font-bold">Hapus Permanen</button></div></div>'
+            );
+          } else if (action === 'exec-delete-pengurus') {
+            await apiCall('adminDeletePengurus', { id: btn.getAttribute('data-id') });
+            closeModal();
+            showToast('Akun pengurus berhasil dihapus.');
+            await loadAndRenderAdmin(true);
+          } else if (action === 'open-amalan-modal') {
+            openAmalanModal(btn.getAttribute('data-id'));
+          } else if (action === 'toggle-amalan') {
+            await apiCall('adminToggleAmalan', { id: btn.getAttribute('data-id') });
+            showToast('Status amalan diperbarui.');
+            await loadAndRenderAdmin(true);
+          } else if (action === 'confirm-delete-amalan') {
+            const a = state.adminData.amalan.find(x => x.id === btn.getAttribute('data-id'));
+            if (!a) return;
+            openModal('Hapus Jenis Amalan',
+              '<div class="space-y-4 text-xs">' +
+                '<div class="rounded-2xl bg-rose-50 border border-rose-200 p-3.5 text-rose-900"><p class="font-extrabold">' + escapeHtml(a.nama) + '</p><p class="mt-0.5 text-[11px]">Kategori: ' + escapeHtml(a.kategori) + ' • Bobot: ' + a.bobot + ' poin</p></div>' +
+                '<p class="text-slate-600 leading-relaxed">Anda dapat memilih <b>Nonaktifkan Saja</b> agar histori laporan santri sebelumnya tetap utuh, atau <b>Hapus Permanen</b> untuk menghapus baris dari spreadsheet.</p>' +
+                '<div class="flex flex-wrap justify-end gap-2 pt-2 border-t border-slate-100">' +
+                  '<button type="button" data-action="close-modal" class="px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 font-bold">Batal</button>' +
+                  '<button type="button" data-action="exec-delete-amalan" data-id="' + escapeHtml(a.id) + '" data-permanent="false" class="px-3.5 py-2 rounded-xl bg-amber-500 text-white font-bold">Nonaktifkan Saja</button>' +
+                  '<button type="button" data-action="exec-delete-amalan" data-id="' + escapeHtml(a.id) + '" data-permanent="true" class="px-3.5 py-2 rounded-xl bg-rose-600 text-white font-bold">Hapus Permanen</button>' +
+                '</div>' +
+              '</div>'
+            );
+          } else if (action === 'exec-delete-amalan') {
+            const permanent = btn.getAttribute('data-permanent') === 'true';
+            await apiCall('adminDeleteAmalan', { id: btn.getAttribute('data-id'), permanent: permanent });
+            closeModal();
+            showToast(permanent ? 'Amalan berhasil dihapus permanen.' : 'Amalan dinonaktifkan dengan aman.');
+            await loadAndRenderAdmin(true);
+          } else if (action === 'open-tugas-modal') {
+            openTugasModal(btn.getAttribute('data-id'));
+          } else if (action === 'confirm-delete-tugas') {
+            const t = state.adminData.tugas.find(x => x.id === btn.getAttribute('data-id'));
+            if (!t) return;
+            openModal('Hapus Tugas Liburan',
+              '<div class="space-y-4 text-xs"><p class="text-slate-600">Hapus tugas <b>' + escapeHtml(t.judul) + '</b>?</p>' +
+              '<div class="flex justify-end gap-2"><button type="button" data-action="close-modal" class="px-4 py-2 rounded-xl bg-slate-100 font-bold">Batal</button>' +
+              '<button type="button" data-action="exec-delete-tugas" data-id="' + escapeHtml(t.id) + '" class="px-4 py-2 rounded-xl bg-rose-600 text-white font-bold">Hapus</button></div></div>'
+            );
+          } else if (action === 'exec-delete-tugas') {
+            await apiCall('adminDeleteTugas', { id: btn.getAttribute('data-id') });
+            closeModal();
+            showToast('Tugas liburan berhasil dihapus.');
+            await loadAndRenderAdmin(true);
+          }
+        } catch (err) {
+          showToast(err.message || 'Terjadi kesalahan.', 'error');
+        }
+      });
+
+      // Delegasi Input Angka & File Foto Tugas
+      document.addEventListener('change', e => {
+        const el = e.target;
+        const action = el.getAttribute('data-action');
+        if (action === 'input-number') {
+          const id = el.getAttribute('data-amalan-id');
+          state.draftValues[id] = Math.max(0, Math.min(1000, Math.round(Number(el.value || 0))));
+          saveDraftToLocal();
+          renderSantriYaumi();
+        } else if (action === 'pick-tugas-file') {
+          const tid = el.getAttribute('data-tugas-id');
+          const file = el.files && el.files[0];
+          if (!file) { delete state.pendingTugasFiles[tid]; return; }
+          if (file.size > 2 * 1024 * 1024) {
+            el.value = '';
+            showToast('Ukuran foto maksimal 2 MB.', 'error');
+            return;
+          }
+          if (['image/jpeg', 'image/png', 'image/webp'].indexOf(file.type) === -1) {
+            el.value = '';
+            showToast('Hanya file JPG, PNG, atau WebP yang diizinkan.', 'error');
+            return;
+          }
+          const reader = new FileReader();
+          reader.onload = () => {
+            state.pendingTugasFiles[tid] = String(reader.result || '');
+            showToast('Foto siap diunggah saat menekan Simpan Progres.');
+          };
+          reader.readAsDataURL(file);
+        }
+      });
+
+      // Tutup modal jika klik backdrop luar
+      document.getElementById('modal-backdrop').addEventListener('click', e => {
+        if (e.target.id === 'modal-backdrop') closeModal();
+      });
+
+      /* ---------------------------------------------------------------------
+       * K. LOGIN HANDLER & INISIALISASI SESI SAAT HALAMAN DIMUAT
+       * --------------------------------------------------------------------- */
+      document.getElementById('toggle-password-btn').addEventListener('click', () => {
+        const inp = document.getElementById('login-password');
+        const icon = document.getElementById('toggle-password-icon');
+        const isPass = inp.type === 'password';
+        inp.type = isPass ? 'text' : 'password';
+        icon.setAttribute('data-lucide', isPass ? 'eye-off' : 'eye');
+        lucide.createIcons({ nodes: [document.getElementById('toggle-password-btn')] });
+      });
+
+      document.getElementById('login-form').addEventListener('submit', async e => {
+        e.preventDefault();
+        const errBox = document.getElementById('login-error');
+        const errText = document.getElementById('login-error-text');
+        const submitBtn = document.getElementById('login-submit-btn');
+        const submitTxt = document.getElementById('login-submit-text');
+
+        errBox.classList.add('hidden');
+        submitBtn.disabled = true;
+        submitTxt.textContent = 'Memverifikasi...';
+
+        try {
+          const username = document.getElementById('login-username').value.trim();
+          const password = document.getElementById('login-password').value;
+          const res = await apiCall('login', { username: username, password: password }, 1);
+
+          state.token = res.token;
+          state.user = res.user;
+          sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify({ token: res.token, user: res.user }));
+          openAppShell();
+          showToast('Selamat datang, ' + res.user.nama + '!');
+        } catch (err) {
+          errText.textContent = err.message || 'Gagal masuk. Periksa koneksi atau kredensial Anda.';
+          errBox.classList.remove('hidden');
+        } finally {
+          submitBtn.disabled = false;
+          submitTxt.textContent = 'Masuk ke Aplikasi';
+        }
+      });
+
+      async function bootstrap() {
+        lucide.createIcons();
+        const raw = sessionStorage.getItem(SESSION_STORAGE_KEY);
+        if (!raw) return;
+        try {
+          const saved = JSON.parse(raw);
+          if (saved && saved.token) {
+            state.token = saved.token;
+            const res = await apiCall('me', {}, 0);
+            state.user = res.user;
+            openAppShell();
+          }
+        } catch (e) {
+          sessionStorage.removeItem(SESSION_STORAGE_KEY);
+          state.token = null;
+          state.user = null;
+        }
+      }
+
+      bootstrap();
+    })();
+  </script>
+</body>
+</html>
